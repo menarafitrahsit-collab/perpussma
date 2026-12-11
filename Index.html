@@ -600,6 +600,43 @@ main{max-width:1560px;margin:0 auto}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js" onerror="var j=document.createElement('script');j.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(j)"></script>
 <script>
+/* Jembatan: mengubah google.script.run menjadi fetch ke Web App Apps Script (untuk GitHub Pages) */
+(function () {
+  if (typeof google !== 'undefined' && google.script && google.script.run) return;
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzKlN-Bns8vIvULqJBzci21zAG3b2ozsuhRvdW3qtJtq7V5GTA94Ew8iUnzfbcogRtP7g/exec'; // <-- tempel URL Web App yang berakhiran /exec
+  const KEY = 'perpus_pin';
+  const getPin = function (force) {
+    let p = '';
+    try { p = force ? '' : (localStorage.getItem(KEY) || ''); } catch (e) {}
+    if (!p) { p = prompt('Masukkan kode akses petugas:') || ''; if (p) { try { localStorage.setItem(KEY, p); } catch (e) {} } }
+    return p;
+  };
+  async function call(fn, args, retry) {
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // tanpa preflight CORS
+      body: JSON.stringify({ fn: fn, args: args, pin: getPin(retry) })
+    });
+    const j = await r.json();
+    if (j.auth && !retry) { try { localStorage.removeItem(KEY); } catch (e) {} return call(fn, args, true); }
+    if (!j.ok) throw new Error(j.msg || 'Permintaan gagal');
+    return j.result;
+  }
+  const make = function (ok, fail) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { return make(f, fail); };
+      if (name === 'withFailureHandler') return function (f) { return make(ok, f); };
+      return function () {
+        const args = Array.prototype.slice.call(arguments);
+        call(name, args).then(function (r) { if (ok) ok(r); })
+          .catch(function (e) { if (fail) fail(e); else console.error(e); });
+      };
+    }});
+  };
+  window.google = { script: { run: make(null, null) } };
+})();
+</script>
+<script>
 const $ = id => document.getElementById(id);
 const HAS_GS = typeof google !== 'undefined' && google.script && google.script.run;
 if (!HAS_GS) { const w = $('envWarn'); w.className = 'msg err envwarn'; w.textContent = 'Halaman ini harus dibuka lewat URL Web App (berakhiran /exec), bukan sebagai file HTML biasa. Tombol yang memakai data tidak akan bekerja.'; }
