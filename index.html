@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --tx:#1d2733; --mut:#6b7785; --pri:#1a73e8; --ok:#188038; --err:#d93025; --bd:#e1e5ea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Roboto, Arial, sans-serif; background:var(--bg); color:var(--tx); }
+  header { background:var(--pri); color:#fff; padding:14px 16px; font-weight:600; font-size:18px; }
+  main { padding:12px; max-width:1180px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:12px; margin-bottom:12px; }
+  label { display:block; font-size:12px; color:var(--mut); margin:8px 0 3px; }
+  input { width:100%; padding:10px; border:1px solid var(--bd); border-radius:8px; font-size:16px; }
+  button.b { padding:10px 14px; border:0; border-radius:8px; background:var(--pri); color:#fff; font-size:15px; margin-top:10px; }
+  button.b.g { background:#eef1f5; color:var(--tx); }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  #reader { width:100%; border-radius:8px; overflow:hidden; }
+  .msg { white-space:pre-line; padding:10px; border-radius:8px; margin-top:10px; font-size:14px; display:none; }
+  .msg.ok { display:block; background:#e6f4ea; color:var(--ok); }
+  .msg.err { display:block; background:#fce8e6; color:var(--err); }
+  .msg.info { display:block; background:#e8f0fe; color:var(--pri); }
+  .item { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--bd); }
+  .item:last-child { border:0; }
+  .item img { width:44px; height:62px; object-fit:cover; border-radius:4px; background:#eee; }
+  .item .t { font-weight:600; font-size:14px; }
+  .item .s { font-size:12px; color:var(--mut); }
+  .late { color:var(--err); font-weight:600; }
+  textarea { width:100%; padding:10px; border:1px solid var(--bd); border-radius:8px; font-size:14px; font-family:inherit; }
+  select { width:100%; padding:10px; border:1px solid var(--bd); border-radius:8px; font-size:16px; background:#fff; }
+  .chips { display:flex; gap:14px; flex-wrap:wrap; padding:4px 0; }
+  .chips label { display:flex; align-items:center; gap:6px; margin:0; font-size:15px; color:var(--tx); }
+  .chips input { width:auto; }
+  .ln { display:flex; gap:6px; align-items:center; padding:7px 0; border-bottom:1px solid var(--bd); font-size:14px; }
+  .ln:last-child { border:0; }
+  .ln span { flex:1; word-break:break-word; }
+  .ln button { border:1px solid var(--bd); background:#fff; border-radius:6px; padding:6px 8px; font-size:12px; }
+  .cd { display:block; width:100%; text-align:left; border:1px solid var(--bd); background:#fff; border-radius:8px; padding:8px 10px; margin-top:6px; font-size:13px; }
+  .cd.on { border-color:var(--pri); background:#e8f0fe; }
+  button.b.red { background:var(--err); }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px; }
+  .stat { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:12px; }
+  .stat .n { font-size:26px; font-weight:700; line-height:1.1; }
+  .stat .l { font-size:12px; color:var(--mut); margin-top:2px; }
+  .stat.warn .n { color:var(--err); }
+  .bar { display:flex; align-items:center; gap:8px; margin:7px 0; font-size:13px; }
+  .bar .lb { flex:0 0 118px; }
+  .bar .tr { flex:1; background:#eef1f5; border-radius:6px; height:10px; overflow:hidden; }
+  .bar .fl { height:100%; background:var(--pri); }
+  .bar .v { flex:0 0 32px; text-align:right; color:var(--mut); }
+  .card h3 { margin:0 0 4px; font-size:14px; }
+  .empty { font-size:13px; color:var(--mut); padding:6px 0; }
+  .tiles { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px; }
+  .tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:18px 8px;
+          background:var(--card); border:1px solid var(--bd); border-radius:14px; font-size:15px; font-weight:600; color:var(--tx); }
+  .tile span { font-size:28px; }
+  .tile:active { background:#e8f0fe; border-color:var(--pri); }
+  #editCard { position:fixed; left:0; right:0; top:0; bottom:0; z-index:30; margin:0; border-radius:0; border:0; overflow:auto; padding:14px; }
+  .cb { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:6px; }
+  .cb .b { margin:0; }
+  .lnkbtn { display:block; text-align:center; padding:11px; background:var(--ok); color:#fff; border-radius:8px; text-decoration:none; font-size:15px; margin-top:8px; }
+  #printArea { display:none; }
+  #printArea h1 { font-size:18px; margin:0 0 2px; }
+  #printArea .meta { font-size:11px; color:#444; margin-bottom:8px; }
+  #printArea table { width:100%; border-collapse:collapse; font-size:11px; table-layout:fixed; }
+  #printArea td { word-wrap:break-word; }
+  #printArea th, #printArea td { border:1px solid #888; padding:3px 5px; text-align:left; vertical-align:top; }
+  #printArea th { background:#e5e5e5; }
+  #printArea thead { display:table-header-group; }
+  #printArea tr { page-break-inside:avoid; }
+  #printArea tr.grp td { background:#f0f0f0; font-weight:700; }
+  @media print {
+    body > *:not(#printArea) { display:none !important; }
+    #printArea { display:block !important; }
+    body { background:#fff; color:#000; }
+    @page { size:A4 landscape; margin:12mm; }
+  }
+
+  /* ----- Semua tombol: umpan balik saat diklik ----- */
+  button { font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;
+           transition:transform .08s, background-color .15s, filter .15s, border-color .15s, opacity .15s; }
+  button:active:not(:disabled) { transform:scale(.96); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  button.b:hover:not(:disabled) { filter:brightness(.93); }
+  button.b:active:not(:disabled) { filter:brightness(.82); }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--pri); outline-offset:2px; }
+  .tile { cursor:pointer; }
+  .tile:hover { border-color:var(--pri); }
+  button.stat { display:block; width:100%; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+  button.stat:hover { border-color:var(--pri); }
+  button.stat:active { background:#e8f0fe; }
+  .ln button:active, .cd:active { background:#e8f0fe; }
+  .envwarn { margin:12px; }
+
+  /* ----- Tata letak adaptif ----- */
+  .page { max-width:720px; margin:0 auto; }
+  .dgrid { display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:12px; }
+  .dgrid .card { margin-bottom:0; }
+  .two { display:block; }
+  .item > div:not(.t) { min-width:0; }
+  @media (min-width:700px) {
+    header { padding:16px 24px; font-size:20px; }
+    main { padding:20px 24px; }
+    .tiles { grid-template-columns:repeat(4,1fr); }
+    .grid { grid-template-columns:repeat(3,1fr); }
+    .dgrid { grid-template-columns:repeat(2,1fr); }
+    .bar .lb { flex-basis:150px; }
+    .two { display:grid; grid-template-columns:minmax(320px,440px) 1fr; gap:16px; align-items:start; }
+    #listBuku { display:grid; grid-template-columns:repeat(2,1fr); column-gap:24px; }
+    #editCard { right:auto; left:50%; top:5vh; bottom:5vh; width:min(640px,94vw); transform:translateX(-50%);
+                border-radius:14px; box-shadow:0 0 0 100vmax rgba(0,0,0,.45); }
+  }
+  @media (min-width:1100px) {
+    .grid { grid-template-columns:repeat(6,1fr); }
+    .tiles { grid-template-columns:repeat(6,1fr); }
+    .dgrid { grid-template-columns:repeat(3,1fr); }
+    #listBuku { grid-template-columns:repeat(3,1fr); }
+  }
+
+  /* ----- QR code buku ----- */
+  #qrModal { display:none; position:fixed; left:0; right:0; top:0; bottom:0; z-index:40; background:rgba(0,0,0,.5);
+             align-items:center; justify-content:center; padding:12px; }
+  #qrModal.open { display:flex; }
+  #qrBox { background:#fff; border-radius:14px; padding:14px; width:100%; max-width:400px; max-height:96vh; overflow:auto; text-align:center; }
+  #qrBox img { width:100%; max-width:340px; border:1px solid var(--bd); border-radius:8px; }
+  #qrBox .t { font-weight:600; font-size:15px; margin-top:6px; }
+  #printArea .qrgrid { display:grid; grid-template-columns:repeat(5,1fr); gap:4mm; }
+  #printArea .qrlab { border:1px dashed #888; padding:2mm; page-break-inside:avoid; break-inside:avoid; }
+  #printArea .qrlab img { width:100%; display:block; }
+  .hide { display:none; }
+:root{--pri:#5566d8;--bg:#f3f5fb;--tx:#232a4d;--mut:#7c84a6;--bd:#e6e9f4;--side:260px}
+body{position:relative;min-height:100vh;padding-left:var(--side);font-family:Roboto,system-ui,-apple-system,Arial,sans-serif}
+body::before{content:"";pointer-events:none;position:absolute;left:var(--side);right:0;top:0;height:340px;z-index:0;background:linear-gradient(120deg,#6f86ea,#9a7be0);clip-path:polygon(0 0,100% 0,100% 72%,0 100%)}
+body:not(.home)::before{height:170px}
+.side{position:fixed;left:0;top:0;bottom:0;width:var(--side);background:#fff;border-right:1px solid var(--bd);padding:22px 0;overflow:auto;z-index:20}
+.logo{padding:0 24px 14px;font-size:24px;font-weight:700;color:var(--pri);letter-spacing:-.5px}
+.logo small{display:block;margin-top:2px;font-size:11px;font-weight:400;color:var(--mut);letter-spacing:0}
+.side h4{margin:18px 24px 6px;font-size:12px;font-weight:600;color:var(--mut)}
+.nav{display:flex;align-items:center;gap:12px;width:100%;padding:11px 24px;border:0;border-left:3px solid transparent;background:none;color:var(--tx);font-size:14px;text-align:left}
+.nav:hover{background:#f6f7fd}
+.nav.on{border-left-color:var(--pri);background:#f3f4fd;color:var(--pri);font-weight:600}
+.nav span{width:20px;text-align:center;font-size:16px}
+.top{position:relative;display:flex;align-items:center;gap:12px;padding:20px 28px;color:#fff}
+.top b{flex:1;font-size:20px;font-weight:500}
+.burger{display:none;padding:0;border:0;background:none;color:#fff;font-size:26px;line-height:1}
+.usr{display:flex;align-items:center;gap:10px;font-size:13px}
+.av{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--pri);font-weight:700}
+main{position:relative;max-width:1240px;margin:0;padding:8px 28px 32px}
+.card,.stat{border:0;border-radius:14px;box-shadow:0 6px 22px rgba(85,102,216,.10)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hd h3{margin:0;font-size:20px;font-weight:400}
+.hd small{display:block;font-size:11px;color:var(--mut)}
+#hStats{grid-template-columns:repeat(2,1fr);gap:14px;margin:6px 0 16px}
+@media(min-width:700px){#hStats{grid-template-columns:repeat(4,1fr)}}
+button.stat{position:relative;padding:14px 16px 12px;background:#fff}
+.stat .l{font-size:12px;color:var(--mut)}
+.stat .n{margin-top:6px;font-size:34px;font-weight:700;color:var(--pri)}
+.stat.warn .n{color:var(--err)}
+.stat .sub{margin-top:2px;font-size:11px;color:var(--mut)}
+.stat .ic{position:absolute;right:14px;top:12px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pri);font-size:15px}
+.stat.warn .ic{background:var(--err)}
+.dm,.d3{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:16px}
+.dm .card,.d3 .card{margin:0}
+@media(min-width:1000px){.dm{grid-template-columns:minmax(0,1fr) 340px}.d3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left;font-weight:500;color:var(--mut);white-space:nowrap}
+.tbl td{padding:10px 6px;border-bottom:1px solid #f0f2f8;vertical-align:middle}
+.tbl small{display:block;font-size:11px;color:var(--mut)}
+.bdg{display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;white-space:nowrap}
+.bdg.on{background:#e8ebfc;color:var(--pri)}
+.bdg.ok{background:#e6f4ea;color:var(--ok)}
+.bdg.late{background:#fce8e6;color:var(--err)}
+.chart{display:flex;gap:10px;height:210px;padding-top:22px}
+.col{display:flex;flex:1;flex-direction:column;align-items:center}
+.bw{display:flex;flex:1;align-items:flex-end;width:100%}
+.bar2{position:relative;width:100%;min-height:3px;border-radius:3px 3px 0 0;background:var(--pri)}
+.bar2 i{position:absolute;top:-17px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;color:var(--mut)}
+.col .m{margin-top:6px;font-size:11px;color:var(--mut)}
+@media(min-width:900px){[data-back]{display:none}}
+@media(max-width:899px){
+  body{padding-left:0}
+  body::before{left:0}
+  .side{transform:translateX(-100%);transition:transform .2s}
+  body.navopen .side{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}
+  .burger{display:block}
+  .top{padding:16px 14px}
+  main{padding:8px 14px 24px}
+}
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+@media print{body{padding-left:0!important}body::before{display:none!important}}
+.kartu{width:85.6mm;height:54mm;border:.3mm solid #9aa3c7;border-radius:3mm;overflow:hidden;background:#fff;color:#000;font-family:Arial,sans-serif;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}
+.kh{background:#5566d8;color:#fff;padding:2.2mm 4mm;display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.kh b{font-size:10pt}.kh span{font-size:7pt}
+.kb{flex:1;display:flex;gap:3mm;padding:2.5mm 4mm;align-items:center}
+.ki{flex:1;min-width:0;font-size:7.5pt;line-height:1.5}
+.kn{font-size:11pt;font-weight:700;margin-bottom:1mm;word-break:break-word}
+.kb img{width:25mm;height:25mm;flex:0 0 auto}
+.kf{padding:1.3mm 4mm;font-size:6pt;color:#555;border-top:.2mm solid #ddd}
+#printArea .kgrid{display:grid;grid-template-columns:repeat(3,85.6mm);gap:6mm}
+#kartuModal{display:none;position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:12px}
+#kartuModal.open{display:flex}
+#kartuBox{background:#fff;border-radius:14px;padding:16px;max-width:96vw;max-height:96vh;overflow:auto}
+#kartuPrev .kartu{box-shadow:0 4px 16px rgba(0,0,0,.15);margin:0 auto 12px;max-width:100%}
+/* ----- Optimasi tata letak dashboard (layar lebar) ----- */
+main{max-width:1560px;margin:0 auto}
+.dm>.card:last-child{display:flex;flex-direction:column}
+.dm>.card:last-child .chart{flex:1;height:auto;min-height:210px}
+.tbl td{padding:8px 6px}
+@media(min-width:1500px){.dm{grid-template-columns:minmax(0,1fr) 440px}}
+/* ----- Tab Anggota: form di atas, daftar di bawah ----- */
+.agrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.afields{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px}
+.abtn{margin-top:4px}
+.aimp{padding-top:12px;border-top:1px solid var(--bd)}
+.atool{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.atool .b{margin:0;white-space:nowrap}
+#listAnggota{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){
+  .afields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .abtn{max-width:320px}
+  .atool{flex-direction:row;align-items:center}
+  .atool input{flex:1}
+  #listAnggota{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+}
+@media(min-width:1000px){
+  .agrid{grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+  .aimp{padding:0 0 0 24px;border-top:0;border-left:1px solid var(--bd)}
+}
+@media(min-width:1300px){
+  .afields{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #listAnggota{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body class="home">
+<aside class="side">
+      <div class="logo">Perpustakaan<small>Sistem informasi sekolah</small></div>
+      <h4>Menu utama</h4>
+      <button class="nav on" data-go="beranda"><span>▦</span>Dashboard</button>
+      <button class="nav" data-go="input"><span>📷</span>Input buku</button>
+      <button class="nav" data-go="pinjam"><span>🔄</span>Pinjam / Kembali</button>
+      <h4>Koleksi</h4>
+      <button class="nav" data-go="daftar"><span>📋</span>Daftar buku</button>
+  <button class="nav" data-go="anggota"><span>👥</span>Anggota</button>
+      <button class="nav" data-go="cetak"><span>🖨️</span>Cetak daftar buku</button>
+      <h4>Laporan</h4>
+      <button class="nav" data-go="riwayat"><span>🧾</span>Riwayat pinjam</button>
+    </aside>
+    <div class="top">
+      <button class="burger" id="burger" aria-label="Buka menu">☰</button>
+      <b id="pageTitle">Dashboard</b>
+      <div class="usr">Petugas<div class="av">P</div></div>
+    </div>
+
+<div id="envWarn" class="msg envwarn"></div>
+
+<main>
+  <!-- TAB BERANDA (DASHBOARD) -->
+  <section id="beranda">
+    <div id="hMsg" class="msg"></div>
+    <div class="grid" id="hStats"></div>
+    <div class="dm">
+      <div class="card">
+        <div class="hd"><div><h3>Peminjaman terbaru</h3><small>Enam catatan terakhir</small></div>
+          <button class="b" data-go="riwayat" style="margin:0;padding:6px 12px;font-size:12px">Lihat semua</button></div>
+        <div id="dRecent"><div class="empty">Memuat...</div></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h3>Grafik</h3><small>Peminjaman per bulan</small></div></div>
+        <div class="chart" id="dChart"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="hd"><div><h3>Terlambat dikembalikan</h3><small>Urut dari yang paling lama</small></div></div>
+      <div id="hLate"></div>
+    </div>
+    <div class="d3">
+      <div class="card"><div class="hd"><h3>Koleksi per jenjang</h3></div><div id="hJenjang"></div>
+        <div class="empty">Buku untuk beberapa jenjang dihitung di setiap jenjangnya.</div></div>
+      <div class="card"><div class="hd"><h3>Koleksi per klasifikasi</h3></div><div id="hKat"></div></div>
+      <div class="card"><div class="hd"><h3>Paling sering dipinjam</h3></div><div id="hTop"></div></div>
+    </div>
+    <div class="card"><div class="hd"><h3>Buku terbaru</h3></div><div id="hNew"></div></div>
+    <button class="b g" id="hRefresh" style="width:100%;margin:16px 0 0">Muat ulang</button></section>
+
+  <!-- TAB INPUT BUKU (scan + input banyak buku digabung) -->
+  <section id="input" class="hide"><div class="page">
+    <button class="b g" data-back style="margin:0 0 12px;width:100%">← Kembali ke Beranda</button>
+
+    <div class="card">
+      <b style="font-size:14px">Berlaku untuk semua buku di daftar</b>
+      <label>Jenjang (kosong = Umum)</label>
+      <div class="chips">
+        <label><input type="checkbox" class="ji" value="SD"> SD</label>
+        <label><input type="checkbox" class="ji" value="SMP"> SMP</label>
+        <label><input type="checkbox" class="ji" value="SMA"> SMA</label>
+      </div>
+      <label>Klasifikasi</label><select id="i_ddc"></select>
+      <label>Rak / lokasi (opsional)</label><input id="i_rak" placeholder="mis. Rak A2">
+    </div>
+
+    <div class="card">
+      <b style="font-size:14px">Tambah buku ke daftar</b>
+      <div id="reader" style="margin-top:8px"></div>
+      <div class="row">
+        <button class="b" id="btnCam">Buka Kamera</button>
+        <button class="b g" id="btnStop">Stop</button>
+      </div>
+      <label>Atau foto barcode / QR (jika kamera langsung tidak jalan)</label>
+      <input type="file" id="fileScan" accept="image/*" capture="environment">
+      <label>Buku tanpa barcode? Foto sampul atau halaman judul</label>
+      <input type="file" id="fileCover" accept="image/*" capture="environment">
+      <label>Atau ketik ISBN</label>
+      <div class="row">
+        <input id="isbnManual" inputmode="numeric" placeholder="978...">
+        <button class="b" style="flex:0 0 90px;margin:0" id="btnCari">Tambah</button>
+      </div>
+      <div id="msgScan" class="msg"></div>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-size:14px">Unggah Excel atau tempel banyak buku sekaligus</summary>
+        <label>Cara 1: unggah file Excel (.xlsx / .xls / .csv). Kolom: ISBN, Judul, Penulis, Penerbit, Tahun, Jumlah. Boleh hanya ISBN, sisanya dilengkapi otomatis.</label>
+        <div class="row">
+          <button class="b g" id="btnTemplateBuku">⬇ Unduh format Excel</button>
+          <button class="b" id="btnPilihXlsBuku">⬆ Unggah file Excel</button>
+        </div>
+        <input type="file" id="fileBuku" accept=".xlsx,.xls,.csv" class="hide">
+        <label>Cara 2: tempel dari Excel / Sheets (urutan kolom sama)</label>
+        <textarea id="i_paste" rows="4" placeholder="9786020000000&#9;Judul Buku&#9;Penulis&#9;Penerbit&#9;2020&#9;2"></textarea>
+        <button class="b g" id="btnParse">Masukkan ke daftar</button>
+      </details>
+      <button class="b g" id="btnBaris" style="width:100%">+ Baris kosong (isi manual)</button>
+    </div>
+
+    <div class="card hide" id="ocrPanel">
+      <b style="font-size:14px">Teks terbaca dari foto</b>
+      <div style="font-size:12px;color:var(--mut);margin:4px 0 6px">Ketuk J / P / Pb untuk memasukkan baris ke Judul / Penulis / Penerbit pada buku terakhir di daftar.</div>
+      <div id="cand"></div>
+      <div id="ocrLines"></div>
+    </div>
+
+    <div id="i_rows"></div>
+    <div class="card hide" id="i_actions">
+      <button class="b" id="btnSimpanSemua" style="width:100%;margin:0">Simpan semua (<span id="i_n">0</span> buku)</button>
+    </div>
+    <div id="msgInput" class="msg"></div>
+    <div id="qrAfterInput"></div>
+  </div></section>
+
+  <!-- TAB DAFTAR -->
+  <section id="daftar" class="hide">
+    <button class="b g" data-back style="margin:0 0 12px;width:100%">← Kembali ke Beranda</button>
+    <div class="card hide" id="editCard">
+      <b style="font-size:14px">Edit buku <span id="e_kode"></span></b>
+      <div id="e_info" style="font-size:12px;color:var(--mut);margin-top:2px"></div>
+      <label>Cover buku</label>
+      <div style="display:flex;gap:12px;align-items:center">
+        <img id="e_coverImg" alt="" style="width:66px;height:94px;object-fit:cover;border-radius:6px;background:#eee;flex:0 0 auto">
+        <div style="flex:1">
+          <button class="b" id="btnCoverKamera" style="margin:0;width:100%">📷 Buka kamera</button>
+          <button class="b g" id="btnCoverPilih" style="margin:8px 0 0;width:100%">🖼️ Pilih dari galeri</button>
+          <button class="b" id="btnCoverCari" style="margin:8px 0 0;width:100%;background:var(--ok)">🔍 Cari cover di internet</button>
+          <button class="b g" id="btnCoverHapus" style="margin:8px 0 0;width:100%">Hapus cover</button>
+          <input type="file" id="e_coverFile" accept="image/*" class="hide">
+          <input type="file" id="e_coverCam" accept="image/*" capture="environment" class="hide">
+        </div>
+      </div>
+      <div id="camBox" class="hide" style="margin-top:10px">
+        <video id="camVideo" autoplay playsinline muted style="width:100%;max-height:60vh;border-radius:8px;background:#000"></video>
+        <div class="row">
+          <button class="b" id="btnCamSnap">📸 Ambil foto</button>
+          <button class="b g" id="btnCamClose">Batal</button>
+        </div>
+      </div>
+      <div id="coverCands" class="hide" style="margin-top:10px"></div>
+      <div id="msgCover" class="msg"></div>
+      <label>ISBN (boleh kosong)</label><input id="e_isbn" inputmode="numeric">
+      <label>Judul</label><input id="e_judul">
+      <label>Penulis</label><input id="e_penulis">
+      <div class="row">
+        <div><label>Penerbit</label><input id="e_penerbit"></div>
+        <div><label>Tahun</label><input id="e_tahun" inputmode="numeric"></div>
+      </div>
+      <label>Jumlah eksemplar (total)</label><input id="e_eks" type="number" min="1">
+      <label>Jenjang (kosong = Umum)</label>
+      <div class="chips">
+        <label><input type="checkbox" class="je" value="SD"> SD</label>
+        <label><input type="checkbox" class="je" value="SMP"> SMP</label>
+        <label><input type="checkbox" class="je" value="SMA"> SMA</label>
+      </div>
+      <label>Klasifikasi</label><select id="e_ddc"></select>
+      <label>Rak / lokasi</label><input id="e_rak">
+      <div class="row">
+        <button class="b" id="btnEditSimpan">Simpan perubahan</button>
+        <button class="b g" id="btnEditBatal">Batal</button>
+      </div>
+      <button class="b red" id="btnHapus" style="width:100%">Hapus buku</button>
+      <div id="delBox" class="hide" style="margin-top:8px">
+        <div style="font-size:14px">Hapus buku ini dari perpustakaan? Tindakan ini tidak bisa dibatalkan.</div>
+        <div class="row">
+          <button class="b red" id="btnHapusYa">Ya, hapus</button>
+          <button class="b g" id="btnHapusBatal">Batal</button>
+        </div>
+      </div>
+      <div id="msgEdit" class="msg"></div>
+    </div>
+    <div id="msgDaftar" class="msg" style="margin-bottom:12px"></div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <select id="fJenjang"><option value="">Semua jenjang</option><option>SD</option><option>SMP</option><option>SMA</option></select>
+        <select id="fKat"></select>
+      </div>
+      <input id="cari" placeholder="Cari judul / penulis / ISBN...">
+      <button class="b g" id="btnCetakQr" style="width:100%;margin:8px 0 0">🏷️ Cetak label QR (sesuai filter)</button>
+      <div id="msgQr" class="msg"></div>
+      <div id="listBuku"></div>
+    </div>
+  </section>
+
+  <!-- HALAMAN CETAK DAFTAR BUKU -->
+  <section id="cetak" class="hide"><div class="page">
+    <button class="b g" data-back style="margin:0 0 12px;width:100%">← Kembali ke Beranda</button>
+    <div class="card" id="cetakCard">
+      <h3>Cetak daftar buku per jenjang</h3>
+      <div class="empty" style="padding:0 0 8px">Pilih jenjang. Daftar dikelompokkan per klasifikasi dan dibuat sebagai PDF.</div>
+      <div class="cb" id="cetakBtns">
+        <button class="b g" data-cetak="SD">SD</button>
+        <button class="b g" data-cetak="SMP">SMP</button>
+        <button class="b g" data-cetak="SMA">SMA</button>
+        <button class="b g" data-cetak="Umum">Umum</button>
+        <button class="b" data-cetak="ALL" style="grid-column:span 2">Semua jenjang</button>
+      </div>
+      <label>Klasifikasi (opsional)</label><select id="pKat"></select>
+      <div class="chips"><label><input type="checkbox" id="pUmum"> Sertakan buku Umum di daftar SD / SMP / SMA</label></div>
+      <div id="msgCetak" class="msg"></div>
+      <div id="cetakHasil"></div>
+      <button class="b g" id="btnCetakLangsung" style="width:100%;margin:8px 0 0;font-size:13px">Cetak langsung lewat browser (untuk komputer)</button>
+    </div>
+  </div></section>
+
+  <!-- HALAMAN RIWAYAT PEMINJAMAN -->
+  <section id="riwayat" class="hide"><div class="page">
+    <button class="b g" data-back style="margin:0 0 12px;width:100%">← Kembali ke Beranda</button>
+    <div class="card">
+      <h3>Riwayat peminjaman &amp; pengembalian</h3>
+      <select id="rStatus"><option value="">Semua status</option><option value="Dipinjam">Sedang dipinjam</option><option value="Kembali">Sudah dikembalikan</option></select>
+      <div class="row">
+        <div><label>Dipinjam dari tanggal</label><input type="date" id="rDari"></div>
+        <div><label>Sampai tanggal</label><input type="date" id="rSampai"></div>
+      </div>
+      <input id="rCari" placeholder="Cari judul / nama peminjam..." style="margin-top:8px">
+      <div class="cb" style="margin-top:10px">
+        <button class="b" id="btnRCetakPdf">Cetak PDF</button>
+        <button class="b g" id="btnRCetakLangsung">Cetak langsung</button>
+        <button class="b red" id="btnRHapus">Hapus riwayat</button>
+      </div>
+      <div class="empty">Cetak mengikuti filter di atas. Cetak langsung cocok untuk komputer.</div>
+      <div id="rDelBox" class="hide" style="margin-top:8px">
+        <div style="font-size:14px">Hapus riwayat yang <b>sudah dikembalikan</b>? Peminjaman yang masih berjalan tidak ikut dihapus. Statistik "Peminjaman bulan ini" dan "Paling sering dipinjam" di Beranda akan ikut berkurang. Tindakan ini tidak bisa dibatalkan, sebaiknya cetak dulu.</div>
+        <label>Hanya yang dikembalikan sebelum tanggal (kosongkan untuk menghapus semua)</label>
+        <input type="date" id="rSebelum">
+        <div class="row">
+          <button class="b red" id="btnRHapusYa">Ya, hapus</button>
+          <button class="b g" id="btnRHapusBatal">Batal</button>
+        </div>
+      </div>
+      <div id="msgRiwayat" class="msg"></div>
+      <div id="riwayatHasil"></div>
+    </div>
+    <div class="card"><div id="listRiwayat"></div></div>
+  </div></section>
+
+  <!-- TAB ANGGOTA -->
+  <section id="anggota" class="hide">
+    <button class="b g" data-back style="margin:0 0 12px;width:100%">← Kembali ke Beranda</button>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="agrid">
+        <div>
+          <b id="aJudul" style="font-size:14px">Tambah anggota</b>
+          <div class="afields">
+            <div><label>Nama lengkap</label><input id="a_nama" autocomplete="off"></div>
+            <div><label>No. induk (NIS / NIP, opsional)</label><input id="a_induk" inputmode="numeric" autocomplete="off"></div>
+            <div><label>Kelas / jabatan (opsional)</label><input id="a_kelas" placeholder="mis. 7A atau Guru" autocomplete="off"></div>
+            <div><label>Telepon (opsional)</label><input id="a_telp" inputmode="tel" autocomplete="off"></div>
+          </div>
+          <div class="row abtn"><button class="b" id="btnASimpan">Simpan anggota</button><button class="b g hide" id="btnABatal">Batal</button></div>
+        </div>
+        <div class="aimp">
+          <b style="font-size:14px">Impor dari Excel</b>
+          <div style="font-size:12px;color:var(--mut);margin:4px 0 8px">Kolom: Nama, No. Induk, Kelas / Jabatan, Telepon. Nomor anggota dibuat otomatis. Anggota dengan nama dan no. induk yang sama dilewati.</div>
+          <div class="row"><button class="b g" id="btnTemplate" style="margin:0">⬇️ Unduh format</button><button class="b" id="btnPilihXls" style="margin:0">📂 Pilih file</button></div>
+          <input type="file" id="fileAnggota" accept=".xlsx,.xls,.csv" class="hide">
+        </div>
+      </div>
+      <div id="msgAnggota" class="msg"></div>
+      <div id="aImpor"></div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><div><h3>Daftar anggota</h3><small id="jmlAnggota"></small></div></div>
+      <div class="atool">
+        <input id="cariAnggota" placeholder="Cari nama / nomor anggota...">
+        <button class="b g" id="btnCetakKartu">🪪 Cetak kartu (sesuai pencarian)</button>
+      </div>
+      <div id="listAnggota"></div>
+    </div>
+  </section>
+
+  <!-- TAB PINJAM -->
+  <section id="pinjam" class="hide">
+    <button class="b g" data-back style="margin:0 0 12px;width:100%">← Kembali ke Beranda</button>
+    <div class="two">
+      <div>
+        <div class="card" id="qCard">
+          <b style="font-size:14px">⚡ Scan cepat</b>
+          <div class="chips">
+            <label><input type="radio" name="qmode" value="pinjam" checked> Pinjam</label>
+            <label><input type="radio" name="qmode" value="kembali"> Kembali</label>
+          </div>
+          <div style="background:#eef1fb;border-radius:8px;padding:8px 10px;margin:6px 0">
+            <div id="qL1" style="font-size:12px;color:var(--mut)">Langkah 1 · Scan buku yang dipinjam</div>
+            <div id="qBook" style="font-weight:600;font-size:15px;word-break:break-word">Belum ada.</div>
+          </div>
+          <div id="qStep2" style="background:#eef1fb;border-radius:8px;padding:8px 10px;margin:6px 0">
+            <div style="font-size:12px;color:var(--mut)">Langkah 2 · Scan kartu anggota peminjam</div>
+            <div id="qMember" style="font-weight:600;font-size:15px">Belum ada.</div>
+          </div>
+          <button class="b g hide" id="btnQGanti" style="margin:0 0 8px;padding:6px 12px;font-size:13px">Mulai ulang</button>
+          <div class="row">
+            <input id="qInput" placeholder="Scan / ketik BK-0005, ISBN, atau AG-0001" autocapitalize="characters" autocomplete="off">
+            <button class="b g" id="btnQOk" style="flex:0 0 64px;margin:0">OK</button>
+          </div>
+          <div class="row">
+            <button class="b" id="btnQCam">Buka kamera</button>
+            <button class="b g" id="btnQFoto">📷 Foto</button>
+          </div>
+          <input type="file" id="fileQ" accept="image/*" capture="environment" class="hide">
+          <div id="qReader" class="hide" style="margin-top:8px"></div>
+          <div id="msgQ" class="msg"></div>
+          <div id="qLog"></div>
+        </div>
+        <details style="margin-bottom:12px"><summary style="cursor:pointer;font-size:14px;padding:8px 4px;color:var(--mut)">Cara manual (ketik kode dan nama sendiri)</summary>
+        <div class="card">
+          <label>Scan QR / barcode buku, atau ketik kode (mis. BK-0005) / ISBN</label>
+          <div class="row">
+            <input id="p_isbn" placeholder="BK-0005 atau ISBN" autocapitalize="characters" autocomplete="off">
+            <button class="b g" style="flex:0 0 90px;margin:0" id="btnScanPinjam">Scan</button>
+          </div>
+          <div id="readerPinjam" class="hide" style="margin-top:8px"></div>
+          <button class="b g" id="btnCek" style="width:100%">Cek buku</button>
+          <button class="b g" id="btnFotoPinjam" style="width:100%">📷 Ambil foto QR / barcode</button>
+          <input type="file" id="fileScanPinjam" accept="image/*" capture="environment" class="hide">
+          <div id="msgPinjamScan" class="msg"></div>
+        </div>
+        <div class="card hide" id="cekInfo"></div>
+        <div class="card">
+          <label>Nama peminjam</label><input id="p_nama" autocomplete="off" list="dlAnggota"><datalist id="dlAnggota"></datalist>
+          <label>Lama pinjam (hari)</label><input id="p_hari" type="number" value="7" min="1">
+          <div class="row">
+            <button class="b" id="btnPinjam">Pinjam</button>
+            <button class="b g" id="btnKembali">Kembalikan</button>
+          </div>
+          <div id="msgPinjam" class="msg"></div>
+        </div>
+      </details>
+      </div>
+      <div class="card"><b style="font-size:14px">Sedang dipinjam</b><div id="listPinjam"></div></div>
+    </div>
+  </section>
+</main>
+
+<div id="kartuModal"><div id="kartuBox">
+  <div id="kartuPrev"></div>
+  <div class="cb"><button class="b" id="kartuCetak">Cetak</button><button class="b g" id="kartuTutup">Tutup</button></div>
+  <div style="font-size:12px;color:var(--mut);margin-top:6px;text-align:center">QR berisi nomor anggota. Scan di halaman Pinjam untuk mengisi nama peminjam.</div>
+</div></div>
+<div id="printArea"></div>
+<div id="scanTmp" style="display:none"></div>
+
+<div id="qrModal">
+  <div id="qrBox">
+    <img id="qrImg" alt="QR code buku">
+    <div class="t" id="qrTitle"></div>
+    <div class="s" id="qrKode" style="font-size:12px;color:var(--mut)"></div>
+    <div class="cb" style="margin-top:10px">
+      <button class="b" id="qrDownload">Unduh</button>
+      <button class="b g" id="qrPrint">Cetak</button>
+      <button class="b g" id="qrClose">Tutup</button>
+    </div>
+    <div style="font-size:12px;color:var(--mut);margin-top:6px">Tempel QR ini di buku. Scan di halaman Pinjam untuk meminjam, mengembalikan, atau mengecek buku.</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onerror="var x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';document.head.appendChild(x)"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js" onerror="var j=document.createElement('script');j.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(j)"></script>
+<script>
+/* Jembatan: mengubah google.script.run menjadi fetch ke Web App Apps Script (untuk GitHub Pages) */
+(function () {
+  if (typeof google !== 'undefined' && google.script && google.script.run) return;
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzKlN-Bns8vIvULqJBzci21zAG3b2ozsuhRvdW3qtJtq7V5GTA94Ew8iUnzfbcogRtP7g/exec'; // <-- tempel URL Web App yang berakhiran /exec
+  const KEY = 'perpus_pin';
+  const getPin = function (force) {
+    let p = '';
+    try { p = force ? '' : (localStorage.getItem(KEY) || ''); } catch (e) {}
+    if (!p) { p = prompt('Masukkan kode akses petugas:') || ''; if (p) { try { localStorage.setItem(KEY, p); } catch (e) {} } }
+    return p;
+  };
+  async function call(fn, args, retry) {
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // tanpa preflight CORS
+      body: JSON.stringify({ fn: fn, args: args, pin: getPin(retry) })
+    });
+    const j = await r.json();
+    if (j.auth && !retry) { try { localStorage.removeItem(KEY); } catch (e) {} return call(fn, args, true); }
+    if (!j.ok) throw new Error(j.msg || 'Permintaan gagal');
+    return j.result;
+  }
+  const make = function (ok, fail) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { return make(f, fail); };
+      if (name === 'withFailureHandler') return function (f) { return make(ok, f); };
+      return function () {
+        const args = Array.prototype.slice.call(arguments);
+        call(name, args).then(function (r) { if (ok) ok(r); })
+          .catch(function (e) { if (fail) fail(e); else console.error(e); });
+      };
+    }});
+  };
+  window.google = { script: { run: make(null, null) } };
+})();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const HAS_GS = typeof google !== 'undefined' && google.script && google.script.run;
+if (!HAS_GS) { const w = $('envWarn'); w.className = 'msg err envwarn'; w.textContent = 'Halaman ini harus dibuka lewat URL Web App (berakhiran /exec), bukan sebagai file HTML biasa. Tombol yang memakai data tidak akan bekerja.'; }
+// Nonaktifkan tombol selama menunggu server, lalu pulihkan
+function busy(btn, text) {
+  const old = btn.textContent;
+  btn.disabled = true; if (text) btn.textContent = text;
+  return () => { btn.disabled = false; btn.textContent = old; };
+}
+let scanner = null, scannerTarget = null, allBooks = [];
+
+const KATEGORI = [['000','Karya Umum'],['100','Filsafat & Psikologi'],['200','Agama'],['300','Ilmu Sosial'],
+  ['400','Bahasa'],['500','Sains & Matematika'],['600','Teknologi & Terapan'],['700','Seni & Olahraga'],
+  ['800','Sastra'],['900','Sejarah & Geografi'],['FIK','Fiksi / Novel / Cerita'],['BP','Buku Pelajaran / Paket']];
+function fillOpts(sel, first) {
+  sel.innerHTML = '<option value="">' + first + '</option>' + KATEGORI.map(k => `<option value="${k[0]}">${k[0]} · ${k[1]}</option>`).join('');
+}
+fillOpts($('fKat'), 'Semua kategori');
+/* ----- Pindah halaman ----- */
+function go(t) {
+  stopScan(); qStopCam(); closeQr(); closeKartu();
+  ['beranda','input','daftar','cetak','riwayat','pinjam','anggota'].forEach(x => $(x).classList.toggle('hide', x !== t));
+  if (t === 'beranda') loadDash();
+  if (t === 'daftar' || t === 'cetak') loadBooks();
+  if (t === 'riwayat') loadRiwayat();
+  if (t === 'anggota' || t === 'pinjam') loadMembers();
+  if (t === 'pinjam') loadLoans();
+  document.body.classList.toggle('home', t === 'beranda'); document.body.classList.remove('navopen');
+  $('pageTitle').textContent = TITLES[t] || '';
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.go === t));
+  window.scrollTo(0, 0);
+}
+
+function show(id, type, text) { const e = $(id); e.className = 'msg ' + type; e.textContent = text; }
+function coverImg(url) {
+  return url ? `<img src="${esc(url)}" alt="" onerror="this.style.visibility='hidden'">` : '<img alt="" style="visibility:hidden">';
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ----- Scanner (QR + barcode) ----- */
+const scanFormats = () => [Html5QrcodeSupportedFormats.QR_CODE, Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
+                           Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.CODE_128];
+function pesanKamera(err) {
+  const t = String((err && (err.name || err.message)) || err);
+  if (/NotAllowed|Permission|denied/i.test(t)) return 'Akses kamera ditolak atau diblokir. Di Chrome: ketuk ikon gembok atau menu ⋮ di address bar, pilih Izin / Setelan situs, buka Kamera, lalu pilih Izinkan (untuk script.googleusercontent.com) dan muat ulang halaman. Jika halaman dibuka dari WhatsApp/Instagram, buka lewat Chrome (menu ⋮ lalu Buka di Chrome).';
+  if (/NotFound|Requested device/i.test(t)) return 'Kamera tidak ditemukan di perangkat ini. Gunakan foto atau ketik kode.';
+  if (/NotReadable|TrackStart|in use/i.test(t)) return 'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.';
+  return 'Kamera tidak bisa dibuka (' + t + '). Buka link Web App langsung di Chrome/Safari (bukan di dalam WhatsApp/Instagram), atau gunakan foto / ketik kode.';
+}
+// Ringkasan penyebab kamera gagal (ditampilkan di pesan galat agar mudah dilacak)
+async function diagKamera(err) {
+  const p = ['Kode galat: ' + String((err && (err.name || err.message)) || err)];
+  try { if (navigator.permissions && navigator.permissions.query) { const r = await navigator.permissions.query({ name: 'camera' }); p.push('Izin kamera di browser: ' + r.state); } } catch (e) {}
+  try { const fp = document.featurePolicy || document.permissionsPolicy; if (fp && fp.allowsFeature) p.push('Diizinkan halaman induk: ' + (fp.allowsFeature('camera') ? 'ya' : 'TIDAK')); } catch (e) {}
+  p.push('Koneksi aman: ' + (window.isSecureContext ? 'ya' : 'TIDAK'));
+  if (/FBAN|FBAV|Instagram|Line\/|WhatsApp|MicroMessenger|Telegram|; wv\)/i.test(navigator.userAgent)) p.push('Terdeteksi browser dalam aplikasi');
+  return '(' + p.join(' · ') + ')';
+}
+async function stopScan() {
+  const s0 = scanner; scanner = null;
+  if (s0) { try { await s0.stop(); } catch (e) {} try { s0.clear(); } catch (e) {} }
+  $('readerPinjam').classList.add('hide');
+  $('btnScanPinjam').textContent = 'Scan';
+}
+async function startScan(elId, onCode, msgId) {
+  await stopScan();
+  await qStopCam();
+  if (typeof Html5Qrcode === 'undefined') return show(msgId, 'err', 'Library scanner gagal dimuat. Cek koneksi internet lalu muat ulang halaman.');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return show(msgId, 'err', 'Browser ini tidak mengizinkan kamera di halaman ini. Gunakan foto atau ketik kode.');
+  scannerTarget = elId;
+  $(elId).classList.remove('hide');
+  if (elId === 'readerPinjam') $('btnScanPinjam').textContent = 'Stop';
+  show(msgId, 'info', 'Membuka kamera... izinkan akses kamera jika diminta.');
+  const inst = new Html5Qrcode(elId, { formatsToSupport: scanFormats(), verbose: false });
+  scanner = inst;
+  const cfg = { fps: 10, qrbox: (w, h) => ({ width: Math.max(80, Math.floor(Math.min(w * .85, 300))), height: Math.max(80, Math.floor(Math.min(h * .75, 220))) }) };
+  const onOk = code => {
+    if (scanner !== inst) return;
+    stopScan();
+    show(msgId, 'ok', 'Terbaca: ' + code);
+    onCode(String(code).trim());
+  };
+  try {
+    try { await inst.start({ facingMode: 'environment' }, cfg, onOk, () => {}); }
+    catch (e1) {
+      const cams = await Html5Qrcode.getCameras();
+      if (!cams || !cams.length) throw e1;
+      await inst.start(cams[cams.length - 1].id, cfg, onOk, () => {});
+    }
+    if (scanner !== inst) { try { await inst.stop(); inst.clear(); } catch (e) {} return; }
+    show(msgId, 'info', 'Arahkan kamera ke QR atau barcode buku.');
+  } catch (err) {
+    await stopScan();
+    show(msgId, 'err', pesanKamera(err));
+    diagKamera(err).then(d => show(msgId, 'err', pesanKamera(err) + '\n' + d + '\nSementara, pakai tombol foto QR / barcode atau ketik kodenya.'));
+  }
+}
+function muatGambar(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Foto tidak bisa dibaca')); };
+    img.src = url;
+  });
+}
+// Baca kode dari foto: BarcodeDetector bawaan Chrome, lalu jsQR, lalu html5-qrcode; dicoba di beberapa ukuran foto
+async function bacaKodeFoto(file) {
+  const img = await muatGambar(file);
+  let det = null;
+  if ('BarcodeDetector' in window) {
+    try { det = new BarcodeDetector({ formats: ['qr_code', 'ean_13', 'ean_8', 'upc_a', 'code_128'] }); }
+    catch (e) { try { det = new BarcodeDetector(); } catch (e2) {} }
+  }
+  for (const mx of [2000, 1200, 700]) {
+    const k = Math.min(1, mx / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height);
+    if (det) { try { const r = await det.detect(c); if (r && r.length && r[0].rawValue) return String(r[0].rawValue); } catch (e) {} }
+    if (typeof jsQR !== 'undefined') {
+      try {
+        const d = g.getImageData(0, 0, c.width, c.height);
+        const q = jsQR(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' });
+        if (q && q.data) return q.data;
+      } catch (e) {}
+    }
+    if (typeof Html5Qrcode !== 'undefined') {
+      try {
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+        const sc = new Html5Qrcode('scanTmp', { formatsToSupport: scanFormats(), verbose: false });
+        const code = await sc.scanFile(new File([blob], 'foto.jpg', { type: 'image/jpeg' }), false);
+        try { sc.clear(); } catch (e) {}
+        if (code) return String(code);
+      } catch (e) {}
+    }
+  }
+  return '';
+}
+async function scanFoto(file, onCode, msgId) {
+  show(msgId, 'info', 'Membaca foto...');
+  try {
+    const code = await bacaKodeFoto(file);
+    if (!code) throw new Error('kosong');
+    show(msgId, 'ok', 'Terbaca: ' + code);
+    onCode(String(code).trim());
+  } catch (err) {
+    show(msgId, 'err', 'Kode tidak terbaca dari foto. Dekatkan kamera sampai QR memenuhi sebagian besar foto, pastikan terang dan tidak miring, atau ketik kodenya.');
+  }
+}
+
+$('btnCam').onclick = () => startScan('reader', cariIsbn, 'msgScan');
+$('btnStop').onclick = stopScan;
+$('btnCari').onclick = () => cariIsbn($('isbnManual').value);
+$('isbnManual').onkeydown = e => { if (e.key === 'Enter') cariIsbn(e.target.value); };
+$('fileScan').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) scanFoto(f, cariIsbn, 'msgScan'); };
+
+/* ----- Foto sampul (OCR gratis) ----- */
+function resizeToB64(file, max) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = () => reject(new Error('Foto tidak bisa dibaca'));
+    img.src = url;
+  });
+}
+function toTitle(s) {
+  return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()) : s;
+}
+let ocrLines = [], cands = [], ocrRow = null;
+let iRows = [];
+fillOpts($('i_ddc'), 'Pilih klasifikasi...');
+const blankRow = () => ({ isbn: '', judul: '', penulis: '', penerbit: '', tahun: '', jumlah: 1, cover: '' });
+function tambahRow(r) {
+  iRows.push(r); renderRows();
+  const last = $('i_rows').lastElementChild; if (last) last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function ocrTarget() { // baris yang sedang diisi dari foto sampul
+  if (!ocrRow || !iRows.includes(ocrRow)) { ocrRow = blankRow(); tambahRow(ocrRow); }
+  return ocrRow;
+}
+function renderCand(sel) {
+  $('cand').innerHTML = cands.length
+    ? '<div style="font-size:12px;color:var(--mut);margin:8px 0 2px">Kemungkinan buku ini (ketuk untuk memilih):</div>' +
+      cands.map((c, i) => `<button class="cd ${i === sel ? 'on' : ''}" data-c="${i}"><b>${esc(c.judul)}</b><br>${esc(c.penulis)} · ${esc(c.penerbit)} ${esc(c.tahun)}</button>`).join('')
+    : '';
+}
+function pilihCand(i, auto) {
+  const c = cands[i], r = ocrTarget();
+  Object.assign(r, { isbn: c.isbn || '', judul: c.judul || '', penulis: c.penulis || '', penerbit: c.penerbit || '', tahun: c.tahun || '', cover: c.cover || '' });
+  renderRows(); renderCand(i);
+  show('msgScan', 'ok', (auto ? 'Terisi otomatis dari pencarian. ' : '') + 'Jika bukan buku ini, pilih kandidat lain atau ubah manual di daftar.');
+}
+$('cand').onclick = e => { const b = e.target.closest('[data-c]'); if (b) pilihCand(+b.dataset.c, false); };
+function renderOcr() {
+  $('ocrLines').innerHTML = ocrLines.map((l, i) =>
+    `<div class="ln"><span>${esc(l)}</span>
+      <button data-f="judul" data-n="${i}">J</button><button data-f="penulis" data-n="${i}">P</button><button data-f="penerbit" data-n="${i}">Pb</button></div>`
+  ).join('');
+  $('ocrPanel').classList.remove('hide');
+}
+function tutupOcr() { ocrLines = []; cands = []; ocrRow = null; renderCand(-1); $('ocrLines').innerHTML = ''; $('ocrPanel').classList.add('hide'); }
+$('ocrLines').onclick = e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const r = ocrTarget(), t = toTitle(ocrLines[+e.target.dataset.n]);
+  r[f] = r[f] ? r[f] + ' ' + t : t;
+  renderRows();
+};
+$('fileCover').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  show('msgScan', 'info', 'Membaca teks dari foto...');
+  try {
+    const b64 = await resizeToB64(file, 1600);
+    google.script.run.withSuccessHandler(r => {
+      if (!r.ok) return show('msgScan', 'err', r.msg);
+      tutupOcr();
+      if (r.isbn) { show('msgScan', 'info', 'ISBN ditemukan di foto: ' + r.isbn + '. Mencari data buku...'); return cariIsbn(r.isbn); }
+      ocrLines = r.lines; renderOcr();
+      const row = ocrTarget(); row.tahun = r.tahun || '';
+      renderRows();
+      show('msgScan', 'info', 'Teks terbaca. Mencari data buku di internet...');
+      google.script.run.withSuccessHandler(rr => {
+        cands = (rr && rr.items) || [];
+        if (cands.length) pilihCand(0, true);
+        else show('msgScan', 'info', 'Buku tidak ditemukan online. Ketuk J / P / Pb pada teks terbaca untuk mengisi, periksa, lalu simpan.');
+      }).withFailureHandler(() => show('msgScan', 'info', 'Pencarian online gagal. Ketuk J / P / Pb pada teks terbaca untuk mengisi.')).cariBukuDariTeks(r.lines);
+    }).withFailureHandler(err => show('msgScan', 'err', err.message)).ocrCover(b64, 'image/jpeg');
+  } catch (err) { show('msgScan', 'err', err.message); }
+};
+
+/* ----- Cari ISBN lalu masukkan ke daftar ----- */
+const normIsbn = s => String(s || '').replace(/[\s-]/g, '');
+function cariIsbn(code) {
+  code = String(code || '').trim();
+  if (!code) return;
+  if (/^BK-\d+$/i.test(code)) { // QR buku yang sudah terdata: buka di halaman Pinjam untuk dicek
+    go('pinjam'); $('p_isbn').value = code.toUpperCase(); cekPinjam({ focus: true }); return;
+  }
+  const dup = iRows.find(r => r.isbn && normIsbn(r.isbn) === normIsbn(code));
+  if (dup) {
+    dup.jumlah = (+dup.jumlah || 1) + 1; renderRows();
+    return show('msgScan', 'ok', 'ISBN ' + code + ' sudah ada di daftar, jumlah eksemplar menjadi ' + dup.jumlah + '.');
+  }
+  show('msgScan', 'info', 'Mencari data buku...');
+  google.script.run.withSuccessHandler(r => {
+    if (!r.ok) return show('msgScan', 'err', r.msg);
+    const b = r.book;
+    const row = { isbn: b.isbn || code, judul: b.judul || '', penulis: b.penulis || '', penerbit: b.penerbit || '', tahun: b.tahun || '', jumlah: 1, cover: b.cover || '' };
+    if (r.exists) { row.note = 'Sudah terdata (stok ' + b.eksemplar + '). Eksemplar akan ditambah.'; show('msgScan', 'info', 'Buku sudah terdata (stok: ' + b.eksemplar + '). Ditambahkan ke daftar untuk menambah eksemplar.'); }
+    else if (r.found) show('msgScan', 'ok', 'Data ditemukan dan ditambahkan ke daftar.');
+    else { row.note = 'Data tidak ditemukan online, lengkapi manual.'; show('msgScan', 'info', 'Data tidak ditemukan online. Lengkapi manual di daftar.'); }
+    $('isbnManual').value = '';
+    tambahRow(row);
+  }).withFailureHandler(e => show('msgScan', 'err', e.message)).lookupIsbn(code);
+}
+
+/* ----- Daftar buku yang akan disimpan ----- */
+function renderRows() {
+  $('i_rows').innerHTML = iRows.map((r, i) => `
+    <div class="card" data-i="${i}">
+      <div class="row">
+        <input data-k="isbn" value="${esc(r.isbn)}" placeholder="ISBN (boleh kosong)" inputmode="numeric">
+        <button class="b g" style="flex:0 0 44px;margin:0" data-del="${i}">✕</button>
+      </div>
+      <input data-k="judul" value="${esc(r.judul)}" placeholder="Judul" style="margin-top:8px">
+      <input data-k="penulis" value="${esc(r.penulis)}" placeholder="Penulis" style="margin-top:8px">
+      <div class="row" style="margin-top:8px">
+        <input data-k="penerbit" value="${esc(r.penerbit)}" placeholder="Penerbit">
+        <input data-k="tahun" value="${esc(r.tahun)}" placeholder="Tahun" inputmode="numeric">
+        <input data-k="jumlah" value="${esc(r.jumlah)}" placeholder="Jml" type="number" min="1">
+      </div>
+      ${r.note ? `<div style="font-size:12px;color:var(--mut);margin-top:6px">${esc(r.note)}</div>` : ''}
+    </div>`).join('');
+  $('i_n').textContent = iRows.length;
+  $('i_actions').classList.toggle('hide', iRows.length === 0);
+}
+$('i_rows').oninput = e => {
+  const k = e.target.dataset.k, card = e.target.closest('[data-i]');
+  if (k && card) iRows[+card.dataset.i][k] = e.target.value;
+};
+$('i_rows').onclick = e => {
+  const d = e.target.dataset.del;
+  if (d !== undefined) { iRows.splice(+d, 1); renderRows(); }
+};
+$('btnBaris').onclick = () => tambahRow(blankRow());
+$('btnParse').onclick = () => {
+  const lines = $('i_paste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  lines.forEach((l, n) => {
+    const d = l.includes('\t') ? '\t' : l.includes('|') ? '|' : l.includes(';') ? ';' : ',';
+    const c = l.split(d).map(x => x.trim());
+    if (n === 0 && /^isbn$/i.test(c[0])) return; // lewati baris judul kolom
+    if (c.length === 1 && !/^[0-9Xx\- ]{10,}$/.test(c[0])) { iRows.push({ ...blankRow(), judul: c[0] }); return; }
+    iRows.push({ isbn: c[0] || '', judul: c[1] || '', penulis: c[2] || '', penerbit: c[3] || '', tahun: c[4] || '', jumlah: c[5] || 1, cover: '' });
+  });
+  $('i_paste').value = '';
+  renderRows();
+};
+/* ----- Unggah Excel & unduh format buku ----- */
+function needXlsxBuku() {
+  if (typeof XLSX === 'undefined') { show('msgScan', 'err', 'Library Excel gagal dimuat. Cek koneksi internet lalu muat ulang halaman.'); return true; }
+  return false;
+}
+$('btnTemplateBuku').onclick = () => {
+  if (needXlsxBuku()) return;
+  const T = v => ({ t: 's', v: String(v), z: '@' }); // ISBN disimpan sebagai teks agar tidak berubah jadi 9.78E+12
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['ISBN', 'Judul', 'Penulis', 'Penerbit', 'Tahun', 'Jumlah'],
+    [T('9786020331430'), 'Laskar Pelangi', 'Andrea Hirata', 'Bentang Pustaka', 2008, 2],
+    ['', 'Buku tanpa ISBN (isi manual)', 'Nama Penulis', 'Nama Penerbit', 2020, 1]]);
+  ws['!cols'] = [{ wch: 18 }, { wch: 34 }, { wch: 24 }, { wch: 24 }, { wch: 8 }, { wch: 8 }];
+  const pt = XLSX.utils.aoa_to_sheet([
+    ['Petunjuk pengisian'],
+    ['1. Hapus dua baris contoh, lalu isi buku Anda mulai baris 2. Jangan ubah judul kolom di baris 1.'],
+    ['2. ISBN boleh kosong. Bila diisi, judul, penulis, penerbit, dan tahun yang kosong dilengkapi otomatis dari internet.'],
+    ['3. Format kolom ISBN sebaiknya Teks supaya angka nol di depan dan huruf X tidak hilang.'],
+    ['4. Jumlah = banyak eksemplar. Kosong dianggap 1.'],
+    ['5. Jenjang, klasifikasi, dan rak diatur di aplikasi, berlaku untuk semua buku yang diunggah.'],
+    ['6. Maksimal 200 baris per unggahan.']]);
+  pt['!cols'] = [{ wch: 110 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Buku'); XLSX.utils.book_append_sheet(wb, pt, 'Petunjuk');
+  XLSX.writeFile(wb, 'format-input-buku.xlsx');
+};
+$('btnPilihXlsBuku').onclick = () => $('fileBuku').click();
+const HDRB = { isbn: ['isbn', 'kodeisbn', 'nomorisbn', 'noisbn'], judul: ['judul', 'judulbuku', 'title'],
+               penulis: ['penulis', 'pengarang', 'author'], penerbit: ['penerbit', 'publisher'],
+               tahun: ['tahun', 'tahunterbit'], jumlah: ['jumlah', 'jml', 'eksemplar', 'stok', 'qty'] };
+$('fileBuku').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || needXlsxBuku()) return;
+  try {
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' })
+      .filter(r => r.some(c => String(c).trim()));
+    if (!aoa.length) return show('msgScan', 'err', 'File kosong.');
+    const h = aoa[0].map(normH), ix = {};
+    Object.keys(HDRB).forEach(k => { ix[k] = h.findIndex(x => HDRB[k].includes(x)); });
+    let start = 1;
+    if (ix.isbn < 0 && ix.judul < 0) { start = 0; Object.keys(HDRB).forEach((k, i) => ix[k] = i); } // tanpa judul kolom: urutan standar
+    const cell = (r, i) => i >= 0 && r[i] != null ? r[i] : '';
+    const teks = (r, i) => String(cell(r, i)).trim();
+    const rows = aoa.slice(start).map(r => {
+      let isbn = cell(r, ix.isbn);
+      if (typeof isbn === 'number') { isbn = String(Math.round(isbn)); if (isbn.length === 9) isbn = '0' + isbn; } // Excel membuang angka 0 di depan
+      isbn = String(isbn).trim();
+      const jml = parseInt(teks(r, ix.jumlah), 10);
+      return { isbn, judul: teks(r, ix.judul), penulis: teks(r, ix.penulis), penerbit: teks(r, ix.penerbit),
+               tahun: teks(r, ix.tahun), jumlah: jml > 0 ? jml : 1, cover: '' };
+    }).filter(r => r.isbn || r.judul);
+    if (!rows.length) return show('msgScan', 'err', 'Tidak ada baris dengan ISBN atau judul. Pakai format dari tombol "Unduh format Excel".');
+    if (rows.length > 200) return show('msgScan', 'err', rows.length + ' baris. Maksimal 200 per unggahan, bagi file menjadi beberapa bagian.');
+    rows.forEach(r => iRows.push(r)); renderRows();
+    show('msgScan', 'ok', rows.length + ' buku dari "' + f.name + '" dimasukkan ke daftar. Periksa, pilih klasifikasi, lalu klik Simpan semua.');
+    const last = $('i_rows').lastElementChild; if (last) last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (err) { show('msgScan', 'err', 'File tidak bisa dibaca: ' + err.message); }
+};
+
+$('btnSimpanSemua').onclick = () => {
+  const ddc = $('i_ddc').value;
+  if (!ddc) return show('msgInput', 'err', 'Pilih klasifikasi dulu.');
+  const rows = iRows.filter(r => r.isbn || r.judul);
+  if (!rows.length) return show('msgInput', 'err', 'Daftar masih kosong.');
+  const payload = rows.map(({ note, ...r }) => r);
+  const def = { jenjang: [...document.querySelectorAll('.ji:checked')].map(c => c.value), ddc, rak: $('i_rak').value };
+  const SIZE = 25, tot = { baru: 0, tambah: 0, gagal: [], saved: [] };
+  $('btnSimpanSemua').disabled = true;
+  const akhir = (err, unsent) => {
+    $('btnSimpanSemua').disabled = false;
+    iRows = tot.gagal.map(g => rows[g.no]).concat(unsent || []);
+    ocrRow = null; renderRows();
+    if (!iRows.length) tutupOcr();
+    let t = tot.baru + ' buku baru, ' + tot.tambah + ' buku lama ditambah eksemplarnya.';
+    if (err) t += '\nBerhenti: ' + err + '\n' + unsent.length + ' buku belum diproses dan tetap di daftar. Cek menu Daftar buku dulu sebelum menyimpan ulang agar eksemplar tidak dobel.';
+    if (tot.gagal.length) t += '\n' + tot.gagal.length + ' gagal (tetap ada di daftar untuk diperbaiki):\n' + tot.gagal.map(g => 'Baris ' + (g.no + 1) + ': ' + g.msg).join('\n');
+    show('msgInput', (err || tot.gagal.length) ? 'err' : 'ok', t);
+    savedBatch = tot.saved;
+    $('qrAfterInput').innerHTML = savedBatch.length
+      ? '<button class="b" style="width:100%" data-qrbatch="1">Cetak QR ' + savedBatch.length + ' buku yang baru disimpan</button>' : '';
+  };
+  const lanjut = i => {
+    if (i >= rows.length) return akhir();
+    const j = Math.min(i + SIZE, rows.length);
+    show('msgInput', 'info', 'Menyimpan buku ' + (i + 1) + '-' + j + ' dari ' + rows.length + '... (bisa agak lama bila melengkapi data dari ISBN)');
+    google.script.run.withSuccessHandler(res => {
+      if (!res.ok) return akhir(res.msg, rows.slice(i));
+      tot.baru += res.baru; tot.tambah += res.tambah;
+      res.gagal.forEach(g => tot.gagal.push({ no: g.no + i, msg: g.msg }));
+      tot.saved = tot.saved.concat(res.saved || []);
+      lanjut(j);
+    }).withFailureHandler(e => akhir(e.message, rows.slice(i))).saveBooks(payload.slice(i, j), def);
+  };
+  lanjut(0);
+};
+
+/* ----- Beranda / Dashboard ----- */
+const TITLES = { beranda: 'Dashboard', input: 'Input buku', daftar: 'Daftar buku',
+                 cetak: 'Cetak daftar buku', riwayat: 'Riwayat pinjam', pinjam: 'Pinjam / Kembali', anggota: 'Anggota' };
+function barRow(label, v, max) {
+  return `<div class="bar"><div class="lb">${esc(label)}</div><div class="tr"><div class="fl" style="width:${max ? Math.round(v / max * 100) : 0}%"></div></div><div class="v">${v}</div></div>`;
+}
+const tbl = (head, rows) => '<div class="tw"><table class="tbl"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('')
+  + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+
+function renderRecent(list) {
+  const bl = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const now = new Date(), ms = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); ms.push({ y: d.getFullYear(), m: d.getMonth(), n: 0 }); }
+  list.forEach(r => {
+    if (!r.pinjamTs) return;
+    const d = new Date(r.pinjamTs), x = ms.find(z => z.y === d.getFullYear() && z.m === d.getMonth());
+    if (x) x.n++;
+  });
+  const mx = Math.max(1, ...ms.map(x => x.n));
+  $('dChart').innerHTML = ms.map(x =>
+    `<div class="col"><div class="bw"><div class="bar2" style="height:${Math.round(x.n / mx * 100)}%"><i>${x.n}</i></div></div><span class="m">${bl[x.m]}</span></div>`).join('');
+  $('dRecent').innerHTML = list.length
+    ? tbl(['No', 'Judul', 'Peminjam', 'Pinjam', 'Jatuh tempo', 'Status'],
+        list.slice(0, 6).map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r.judul)}</b><small>${esc(r.id)}</small></td>
+          <td>${esc(r.peminjam)}</td><td>${esc(r.tglPinjam)}</td><td>${esc(r.jatuhTempo)}</td>
+          <td><span class="bdg ${r.telat ? 'late' : r.status === 'Dipinjam' ? 'on' : 'ok'}">${esc(statusText(r))}</span></td></tr>`).join(''))
+    : '<div class="empty">Belum ada data peminjaman.</div>';
+}
+
+function loadDash() {
+  show('hMsg', 'info', 'Memuat data...'); $('hRefresh').disabled = true;
+  google.script.run.withSuccessHandler(renderRecent)
+    .withFailureHandler(() => { $('dRecent').innerHTML = '<div class="empty">Riwayat gagal dimuat.</div>'; }).getRiwayat();
+  google.script.run.withSuccessHandler(d => {
+    $('hMsg').className = 'msg'; $('hRefresh').disabled = false;
+    const st = (n, l, sub, ic, w, to) => `<button class="stat ${w ? 'warn' : ''}" data-go="${to}"><span class="ic">${ic}</span>
+      <div class="l">${l}</div><div class="n">${n}</div><div class="sub">${sub}</div></button>`;
+    $('hStats').innerHTML =
+      st(d.judul, 'Judul buku', d.tersedia + ' eksemplar tersedia', '📖', false, 'daftar') +
+      st(d.eksemplar, 'Total eksemplar', d.pinjamBulanIni + ' dipinjam bulan ini', '📚', false, 'daftar') +
+      st(d.dipinjam, 'Sedang dipinjam', 'Ketuk untuk mengelola', '🔄', false, 'pinjam') +
+      st(d.terlambat, 'Terlambat', d.terlambat > 0 ? 'Perlu ditagih' : 'Semua tepat waktu', '⏰', d.terlambat > 0, 'pinjam');
+
+    const jm = Math.max(1, ...Object.values(d.jenjang).map(x => x.j));
+    $('hJenjang').innerHTML = Object.entries(d.jenjang).map(([k, x]) => barRow(k + ' · ' + x.e + ' eks.', x.j, jm)).join('');
+    const km = Math.max(1, ...d.kategori.map(x => x.n));
+    $('hKat').innerHTML = d.kategori.length ? d.kategori.map(x => barRow(x.kode + ' ' + x.nama, x.n, km)).join('') : '<div class="empty">Belum ada buku.</div>';
+    $('hTop').innerHTML = d.populer.length
+      ? d.populer.map(p => `<div class="item"><div><div class="t">${esc(p.judul)}</div><div class="s">${p.n}× dipinjam</div></div></div>`).join('')
+      : '<div class="empty">Belum ada data peminjaman.</div>';
+
+    $('hLate').innerHTML = d.telatList.length
+      ? tbl(['Judul', 'Peminjam', 'Jatuh tempo', 'Keterlambatan'], d.telatList.map(l =>
+          `<tr><td><b>${esc(l.judul)}</b></td><td>${esc(l.peminjam)}</td><td>${esc(l.jatuhTempo)}</td>
+           <td><span class="bdg late">${l.hari >= 1 ? l.hari + ' hari' : 'Hari ini'}</span></td></tr>`).join(''))
+        + (d.terlambat > d.telatList.length ? `<div class="empty">+ ${d.terlambat - d.telatList.length} lainnya di halaman Pinjam</div>` : '')
+      : '<div class="empty">Tidak ada keterlambatan.</div>';
+
+    $('hNew').innerHTML = d.terbaru.length
+      ? tbl(['Kode', 'Judul', 'Penulis', 'Jenjang', 'Ditambahkan'], d.terbaru.map(b =>
+          `<tr><td>${esc(b.kode)}</td><td><b>${esc(b.judul)}</b></td><td>${esc(b.penulis)}</td><td>${esc(b.jenjang)}</td><td>${esc(b.tgl)}</td></tr>`).join(''))
+      : '<div class="empty">Belum ada buku.</div>';
+  }).withFailureHandler(e => { $('hRefresh').disabled = false; show('hMsg', 'err', e.message); }).getDashboard();
+}
+
+document.querySelectorAll('.side [data-go], #beranda [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => go('beranda'));
+$('hRefresh').onclick = () => loadDash();
+$('hStats').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
+$('burger').onclick = e => { e.stopPropagation(); document.body.classList.toggle('navopen'); };
+document.addEventListener('click', e => { if (!e.target.closest('.side')) document.body.classList.remove('navopen'); });
+if (HAS_GS) loadDash();
+
+/* ----- Daftar ----- */
+function loadBooks() {
+  $('listBuku').innerHTML = '<div class="s" style="padding:10px">Memuat...</div>';
+  google.script.run.withSuccessHandler(list => { allBooks = list; renderBooks(); })
+    .withFailureHandler(e => { $('listBuku').innerHTML = '<div class="s late" style="padding:10px">Gagal memuat: ' + esc(e.message) + '</div>'; }).getBooks();
+}
+function filteredBooks() {
+  const q = $('cari').value.toLowerCase();
+  const fj = $('fJenjang').value, fk = $('fKat').value;
+  return allBooks.filter(b => {
+    const jj = String(b.jenjang || 'Umum').split(', ');
+    return (b.judul + ' ' + b.penulis + ' ' + b.isbn + ' ' + b.panggil).toLowerCase().includes(q)
+      && (!fj || jj.includes(fj) || jj.includes('Umum'))
+      && (!fk || b.ddc === fk);
+  });
+}
+function renderBooks() {
+  const rows = filteredBooks();
+  $('listBuku').innerHTML = rows.length ? rows.map(b =>
+    `<div class="item">${coverImg(b.cover)}<div><div class="t">${esc(b.judul)}</div>
+     <div class="s">${esc(b.penulis)} · ${esc(b.penerbit)} ${esc(b.tahun)}</div>
+     <div class="s">${esc(b.jenjang)} · ${esc(b.kategori)} · No. Panggil ${esc(b.panggil)}${b.rak ? ' · ' + esc(b.rak) : ''}</div>
+     <div class="s">${esc(b.kode)} · ${b.isbn ? 'ISBN ' + esc(b.isbn) : 'Tanpa ISBN'} · Tersedia ${esc(b.tersedia)}/${esc(b.eksemplar)}</div>
+     <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="b g" style="margin:0;padding:6px 14px;font-size:13px" data-qr="${esc(b.kode)}">QR</button><button class="b g" style="margin:0;padding:6px 14px;font-size:13px" data-edit="${esc(b.kode)}">Edit / Hapus</button></div></div></div>`
+  ).join('') : '<div class="s" style="padding:10px">Belum ada buku.</div>';
+}
+$('cari').oninput = renderBooks;
+$('fJenjang').onchange = renderBooks;
+$('fKat').onchange = renderBooks;
+
+/* ----- Cetak daftar buku per jenjang ----- */
+fillOpts($('pKat'), 'Semua klasifikasi');
+function cmpText(a, b) { return String(a || '').localeCompare(String(b || ''), 'id'); }
+let lastPrintHtml = '', lastPrintName = '';
+function buildPrint(jenjang) {
+  const fk = $('pKat').value, umum = $('pUmum').checked;
+  const katName = c => { const k = KATEGORI.find(x => x[0] === c); return k ? c + ' · ' + k[1] : 'Belum diklasifikasi'; };
+  const katRank = c => { const i = KATEGORI.findIndex(x => x[0] === c); return i < 0 ? 99 : i; };
+  const jRank = s => ['SD', 'SMP', 'SMA', 'Umum'].indexOf(String(s || 'Umum').split(', ')[0]);
+  const byCall = (a, b) => cmpText(a.panggil, b.panggil) || cmpText(a.judul, b.judul);
+
+  const rows = allBooks.filter(b => {
+    const jj = String(b.jenjang || 'Umum').split(', ');
+    const okJ = !jenjang || jj.includes(jenjang) || (umum && jenjang !== 'Umum' && jj.includes('Umum'));
+    return okJ && (!fk || b.ddc === fk);
+  });
+
+  const m = {};
+  rows.forEach(b => { const k = jenjang ? (b.ddc || '') : (b.jenjang || 'Umum'); (m[k] = m[k] || []).push(b); });
+  const groups = Object.keys(m)
+    .sort(jenjang ? (a, b) => katRank(a) - katRank(b) : (a, b) => jRank(a) - jRank(b) || cmpText(a, b))
+    .map(k => ({ title: jenjang ? katName(k) : 'Jenjang: ' + k, items: m[k].sort(byCall) }));
+
+  const label = jenjang ? 'Jenjang ' + jenjang : 'Semua Jenjang';
+  const filt = [label];
+  if (fk) filt.push('Klasifikasi: ' + katName(fk));
+  if (jenjang && jenjang !== 'Umum' && umum) filt.push('termasuk buku Umum');
+  const eks = rows.reduce((s, b) => s + (Number(b.eksemplar) || 0), 0);
+
+  let no = 0;
+  const body = groups.map(g =>
+    `<tr class="grp"><td colspan="10">${esc(g.title)} (${g.items.length} judul)</td></tr>` +
+    g.items.map(b => `<tr><td>${++no}</td><td>${esc(b.kode)}</td><td>${esc(b.panggil)}</td><td>${esc(b.judul)}</td>
+      <td>${esc(b.penulis)}</td><td>${esc(b.penerbit)}</td><td>${esc(b.tahun)}</td><td>${esc(b.jenjang)}</td>
+      <td>${esc(b.eksemplar)}</td><td>${esc(b.rak)}</td></tr>`).join('')
+  ).join('');
+
+  lastPrintHtml = `<h1>Daftar Koleksi Perpustakaan - ${esc(label)}</h1>
+    <div class="meta">${esc(filt.join(' · '))}<br>${rows.length} judul · ${eks} eksemplar · Dicetak ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+    <table><colgroup><col style="width:4%"><col style="width:8%"><col style="width:9%"><col style="width:25%"><col style="width:15%"><col style="width:13%"><col style="width:5%"><col style="width:8%"><col style="width:4%"><col style="width:9%"></colgroup>
+    <thead><tr><th>No</th><th>Kode</th><th>No. Panggil</th><th>Judul</th><th>Penulis</th><th>Penerbit</th><th>Tahun</th><th>Jenjang</th><th>Eks.</th><th>Rak</th></tr></thead>
+    <tbody>${body}</tbody></table>`;
+  lastPrintName = 'Daftar-' + (jenjang || 'Semua');
+  $('printArea').innerHTML = lastPrintHtml;
+  return rows.length;
+}
+function setCetakBusy(b) { document.querySelectorAll('#cetakBtns button').forEach(x => x.disabled = b); }
+function cetak(j) {
+  $('cetakHasil').innerHTML = '';
+  if (!allBooks.length) return show('msgCetak', 'err', 'Daftar buku belum termuat atau masih kosong.');
+  const jenjang = j === 'ALL' ? '' : j;
+  const n = buildPrint(jenjang);
+  if (!n) return show('msgCetak', 'err', 'Tidak ada buku untuk ' + (jenjang ? 'jenjang ' + jenjang : 'pilihan ini') + '.');
+  show('msgCetak', 'info', 'Membuat PDF ' + n + ' judul... mohon tunggu.');
+  setCetakBusy(true);
+  google.script.run.withSuccessHandler(r => {
+    setCetakBusy(false);
+    if (!r.ok) return show('msgCetak', 'err', r.msg);
+    show('msgCetak', 'ok', 'PDF siap: ' + r.nama + '. Ketuk tombol hijau, lalu cetak atau unduh dari sana.');
+    $('cetakHasil').innerHTML = '<a class="lnkbtn" href="' + esc(r.url) + '" target="_blank" rel="noopener">Buka PDF</a>';
+  }).withFailureHandler(err => {
+    setCetakBusy(false);
+    show('msgCetak', 'err', 'Gagal membuat PDF: ' + err.message);
+  }).buatPdfDaftar(lastPrintHtml, lastPrintName);
+}
+$('cetakBtns').onclick = e => {
+  const b = e.target.closest ? e.target.closest('[data-cetak]') : null;
+  if (b) cetak(b.dataset.cetak);
+};
+$('btnCetakLangsung').onclick = () => {
+  if (!lastPrintHtml) return show('msgCetak', 'err', 'Pilih jenjang dulu untuk menyiapkan daftar, lalu coba lagi.');
+  $('printArea').innerHTML = lastPrintHtml;
+  window.print();
+};
+
+/* ----- Edit & hapus buku ----- */
+let editKode = null;
+fillOpts($('e_ddc'), 'Pilih klasifikasi...');
+$('listBuku').onclick = e => {
+  const q = e.target.closest ? e.target.closest('[data-qr]') : null;
+  if (q) { const bk = allBooks.find(x => x.kode === q.dataset.qr); if (bk) showQr(bk); return; }
+  const btn = e.target.closest ? e.target.closest('[data-edit]') : null;
+  if (!btn) return;
+  const k = btn.dataset.edit;
+  const b = allBooks.find(x => x.kode === k);
+  if (!b) return show('msgDaftar', 'err', 'Data buku tidak ditemukan. Muat ulang halaman lalu coba lagi.');
+  editKode = k;
+  $('e_kode').textContent = '(' + b.kode + ')';
+  const dip = Number(b.eksemplar) - Number(b.tersedia);
+  $('e_info').textContent = dip > 0 ? 'Sedang dipinjam: ' + dip + ' eksemplar' : 'Tidak ada eksemplar yang sedang dipinjam';
+  $('e_isbn').value = b.isbn || ''; $('e_judul').value = b.judul || ''; $('e_penulis').value = b.penulis || '';
+  $('e_penerbit').value = b.penerbit || ''; $('e_tahun').value = b.tahun || ''; $('e_eks').value = b.eksemplar || 1;
+  const jj = String(b.jenjang || '').split(', ');
+  document.querySelectorAll('.je').forEach(c => c.checked = jj.includes(c.value));
+  $('e_ddc').value = b.ddc || ''; $('e_rak').value = b.rak || '';
+  $('e_coverImg').removeAttribute('src'); if (b.cover) $('e_coverImg').src = b.cover; $('msgCover').className = 'msg'; $('coverCands').classList.add('hide');
+  $('delBox').classList.add('hide'); $('msgEdit').className = 'msg'; $('msgDaftar').className = 'msg';
+  $('editCard').classList.remove('hide');
+  $('editCard').scrollTop = 0;
+};
+function simpanCover(b64) {
+  const k = editKode; if (!k) return;
+  const bP = $('btnCoverPilih'), bH = $('btnCoverHapus');
+  bP.disabled = bH.disabled = true;
+  show('msgCover', 'info', b64 ? 'Mengunggah cover...' : 'Menghapus cover...');
+  google.script.run.withSuccessHandler(r => {
+    bP.disabled = bH.disabled = false;
+    if (!r.ok) return show('msgCover', 'err', r.msg);
+    const bk = allBooks.find(x => x.kode === k); if (bk) bk.cover = r.url;
+    if (r.url) $('e_coverImg').src = r.url; else $('e_coverImg').removeAttribute('src'); renderBooks();
+    show('msgCover', 'ok', r.msg);
+  }).withFailureHandler(e => { bP.disabled = bH.disabled = false; show('msgCover', 'err', e.message); }).setCover(k, b64, 'image/jpeg');
+}
+$('btnCoverPilih').onclick = () => $('e_coverFile').click();
+$('btnCoverHapus').onclick = () => simpanCover('');
+async function terimaFoto(f) {
+  if (!f) return;
+  try {
+    const b64 = await resizeToB64(f, 700);
+    $('e_coverImg').src = 'data:image/jpeg;base64,' + b64; // pratinjau langsung
+    simpanCover(b64);
+  } catch (err) { show('msgCover', 'err', err.message); }
+}
+$('e_coverFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; terimaFoto(f); };
+$('e_coverCam').onchange = e => { const f = e.target.files[0]; e.target.value = ''; terimaFoto(f); };
+
+/* Cari cover di internet (Google Books, Open Library, dan pencarian server) */
+let coverCands = [];
+const normCover = u => String(u || '').replace(/^http:/, 'https:').replace('&edge=curl', '');
+const panggilServer = (fn, ...a) => new Promise(res => google.script.run.withSuccessHandler(res).withFailureHandler(() => res(null))[fn](...a));
+$('btnCoverCari').onclick = async () => {
+  if (!editKode) return;
+  const isbn = $('e_isbn').value.replace(/[\s-]/g, ''), judul = $('e_judul').value.trim(), penulis = $('e_penulis').value.trim();
+  if (!isbn && !judul) return show('msgCover', 'err', 'Isi ISBN atau judul dulu supaya cover bisa dicari.');
+  const btn = $('btnCoverCari'); btn.disabled = true;
+  show('msgCover', 'info', 'Mencari cover di internet...');
+  const found = [];
+  const add = (u, label) => { u = normCover(u); if (u && !found.some(x => x.url === u)) found.push({ url: u, label: label || '' }); };
+  const gb = async q => {
+    try {
+      const r = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=8&q=' + q);
+      const j = await r.json();
+      (j.items || []).forEach(v => {
+        const vi = v.volumeInfo || {}, im = vi.imageLinks || {};
+        add(im.thumbnail || im.smallThumbnail, [vi.title, (vi.authors || [])[0], (vi.publishedDate || '').slice(0, 4)].filter(Boolean).join(' · '));
+      });
+    } catch (e) {}
+  };
+  const qJudul = judul ? encodeURIComponent('intitle:' + judul) + (penulis ? '+' + encodeURIComponent('inauthor:' + penulis) : '') : '';
+  await Promise.all([
+    isbn ? gb(encodeURIComponent('isbn:' + isbn)) : null,
+    qJudul ? gb(qJudul) : null,
+    panggilServer('cariCover', isbn, judul, penulis).then(r => ((r && r.items) || []).forEach(c => add(c.url, c.label)))
+  ]);
+  if (isbn) add('https://covers.openlibrary.org/b/isbn/' + encodeURIComponent(isbn) + '-L.jpg?default=false', 'Open Library');
+  btn.disabled = false;
+  coverCands = found;
+  if (!found.length) { $('coverCands').classList.add('hide'); return show('msgCover', 'info', 'Cover tidak ditemukan di internet untuk buku ini. Coba lengkapi ISBN atau judul, atau ambil foto sendiri.'); }
+  $('coverCands').innerHTML = '<div class="empty">Ketuk cover yang sesuai dengan buku ini:</div>'
+    + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px">'
+    + found.map((c, i) => `<button class="cd" data-cv="${i}" style="margin:0;padding:6px;text-align:center"><img src="${esc(c.url)}" alt="" referrerpolicy="no-referrer" style="width:100%;height:120px;object-fit:contain;background:#eee;border-radius:4px" onerror="this.closest('button').remove()"><div style="font-size:11px;color:var(--mut);margin-top:4px;word-break:break-word">${esc(c.label)}</div></button>`).join('')
+    + '</div>';
+  $('coverCands').classList.remove('hide');
+  show('msgCover', 'info', found.length + ' kemungkinan cover. Pilih yang paling sesuai; cover akan disimpan ke buku ini.');
+};
+$('coverCands').onclick = e => {
+  const b = e.target.closest('[data-cv]'); if (!b) return;
+  const c = coverCands[+b.dataset.cv]; if (c) pakaiCover(c.url);
+};
+async function pakaiCover(url) {
+  const k = editKode; if (!k) return;
+  show('msgCover', 'info', 'Mengambil gambar cover...');
+  let b64 = '';
+  try { // ambil langsung di browser, lalu unggah lewat jalur yang sama dengan foto manual
+    const resp = await fetch(url); if (!resp.ok) throw new Error('gagal');
+    const blob = await resp.blob();
+    if (!/^image\//.test(blob.type) || blob.size < 2000) throw new Error('bukan cover');
+    b64 = await resizeToB64(blob, 700);
+  } catch (err) {}
+  if (b64) { $('e_coverImg').src = 'data:image/jpeg;base64,' + b64; $('coverCands').classList.add('hide'); return simpanCover(b64); }
+  // browser memblokir pengambilan gambar: minta server yang mengunduh (fungsi setCoverUrl di Code.gs)
+  show('msgCover', 'info', 'Meminta server mengunduh cover...');
+  google.script.run.withSuccessHandler(r => {
+    if (!r || !r.ok) return show('msgCover', 'err', (r && r.msg) || 'Cover gagal disimpan.');
+    const bk = allBooks.find(x => x.kode === k); if (bk) bk.cover = r.url;
+    if (r.url) $('e_coverImg').src = r.url; $('coverCands').classList.add('hide'); renderBooks();
+    show('msgCover', 'ok', r.msg || 'Cover tersimpan.');
+  }).withFailureHandler(() => show('msgCover', 'err', 'Gambar ini tidak bisa diambil otomatis. Simpan gambarnya ke HP/komputer lalu pakai "Pilih dari galeri".')).setCoverUrl(k, url);
+}
+
+/* Kamera langsung untuk cover */
+let camStream = null;
+function tutupKamera() {
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  const v = $('camVideo'); v.srcObject = null;
+  $('camBox').classList.add('hide');
+}
+async function bukaKamera() {
+  tutupKamera();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    show('msgCover', 'info', 'Browser tidak mengizinkan kamera langsung di halaman ini. Membuka kamera bawaan HP...');
+    return $('e_coverCam').click();
+  }
+  show('msgCover', 'info', 'Membuka kamera... izinkan akses kamera jika diminta.');
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    const v = $('camVideo'); v.srcObject = camStream; await v.play();
+    $('camBox').classList.remove('hide');
+    $('msgCover').className = 'msg';
+  } catch (err) {
+    tutupKamera();
+    show('msgCover', 'err', pesanKamera(err) + ' Membuka kamera bawaan HP sebagai gantinya.');
+    try { $('e_coverCam').click(); } catch (e) {}
+  }
+}
+$('btnCoverKamera').onclick = bukaKamera;
+$('btnCamClose').onclick = tutupKamera;
+$('btnCamSnap').onclick = () => {
+  const v = $('camVideo');
+  if (!v.videoWidth) return show('msgCover', 'err', 'Kamera belum siap, tunggu sebentar lalu coba lagi.');
+  const k = Math.min(1, 700 / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const b64 = c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  tutupKamera();
+  $('e_coverImg').src = 'data:image/jpeg;base64,' + b64;
+  simpanCover(b64);
+};
+function closeEdit() { tutupKamera(); editKode = null; $('coverCands').classList.add('hide'); $('editCard').classList.add('hide'); }
+$('btnEditBatal').onclick = closeEdit;
+$('btnEditSimpan').onclick = () => {
+  const d = { isbn: $('e_isbn').value, judul: $('e_judul').value, penulis: $('e_penulis').value, penerbit: $('e_penerbit').value,
+              tahun: $('e_tahun').value, eksemplar: $('e_eks').value, ddc: $('e_ddc').value, rak: $('e_rak').value,
+              jenjang: [...document.querySelectorAll('.je:checked')].map(c => c.value) };
+  $('btnEditSimpan').disabled = true;
+  google.script.run.withSuccessHandler(r => {
+    $('btnEditSimpan').disabled = false;
+    if (!r.ok) return show('msgEdit', 'err', r.msg);
+    closeEdit(); show('msgDaftar', 'ok', r.msg); loadBooks();
+  }).withFailureHandler(err => { $('btnEditSimpan').disabled = false; show('msgEdit', 'err', err.message); }).updateBook(editKode, d);
+};
+$('btnHapus').onclick = () => $('delBox').classList.remove('hide');
+$('btnHapusBatal').onclick = () => $('delBox').classList.add('hide');
+$('btnHapusYa').onclick = () => {
+  $('btnHapusYa').disabled = true;
+  google.script.run.withSuccessHandler(r => {
+    $('btnHapusYa').disabled = false;
+    if (!r.ok) { $('delBox').classList.add('hide'); return show('msgEdit', 'err', r.msg); }
+    closeEdit(); show('msgDaftar', 'ok', r.msg); loadBooks();
+  }).withFailureHandler(err => { $('btnHapusYa').disabled = false; show('msgEdit', 'err', err.message); }).deleteBook(editKode);
+};
+
+/* ----- Peminjaman ----- */
+let lastCekBook = null;
+function kodeTerbaca(c) {
+  if (/^AG-\d+$/i.test(c)) { // QR kartu anggota: isi nama peminjam
+    const m = allMembers.find(x => x.id === c.toUpperCase()), nm = m ? m.nama : c.toUpperCase();
+    $('p_nama').value = nm; if (m) { qMember = m; qRender(); qTouch(); } show('msgPinjamScan', 'ok', 'Anggota: ' + nm); return;
+  }
+  $('p_isbn').value = c; cekPinjam({ focus: true });
+}
+function renderCek(r) {
+  const b = r.book, tersedia = Number(b.tersedia), eks = Number(b.eksemplar);
+  lastCekBook = b;
+  $('cekInfo').innerHTML =
+    `<div class="item">${coverImg(b.cover)}<div><div class="t">${esc(b.judul)}</div>
+      <div class="s">${esc(b.penulis)} · ${esc(b.penerbit)} ${esc(b.tahun)}</div>
+      <div class="s">${esc(b.kode)} · ${b.isbn ? 'ISBN ' + esc(b.isbn) : 'Tanpa ISBN'} · No. Panggil ${esc(b.panggil)}${b.rak ? ' · ' + esc(b.rak) : ''}</div>
+      <div class="s ${tersedia < 1 ? 'late' : ''}"><b>Tersedia ${tersedia} dari ${eks}</b></div>
+      <button class="b g" style="margin:6px 0 0;padding:6px 14px;font-size:13px" data-qr="1">Lihat QR</button></div></div>` +
+    (r.pinjam.length
+      ? '<div style="font-size:13px;margin-top:8px"><b>Sedang dipinjam oleh:</b></div>' + r.pinjam.map(l =>
+          `<div class="s ${l.telat ? 'late' : ''}" style="padding:3px 0">${esc(l.peminjam)} · pinjam ${esc(l.tglPinjam)} · tempo ${esc(l.jatuhTempo)}${l.telat ? ' (terlambat)' : ''}</div>`).join('')
+      : '<div class="empty">Tidak ada yang sedang meminjam buku ini.</div>');
+  $('cekInfo').classList.remove('hide');
+}
+function cekPinjam(opts) {
+  opts = opts || {};
+  const kode = $('p_isbn').value.trim();
+  if (!kode) return show('msgPinjamScan', 'err', 'Isi atau scan kode buku dulu.');
+  const done = busy($('btnCek'), 'Mencari...');
+  google.script.run.withSuccessHandler(r => {
+    done();
+    if (!r.ok) { $('cekInfo').classList.add('hide'); return show('msgPinjamScan', 'err', r.msg); }
+    if (!opts.quiet) $('msgPinjamScan').className = 'msg';
+    renderCek(r);
+    if (opts.focus) $('p_nama').focus();
+  }).withFailureHandler(e => { done(); show('msgPinjamScan', 'err', e.message); }).cekBuku(kode);
+}
+$('btnCek').onclick = () => cekPinjam();
+$('p_isbn').onkeydown = e => { if (e.key === 'Enter') cekPinjam({ focus: true }); }; // pemindai barcode USB biasanya menekan Enter
+$('btnScanPinjam').onclick = () => (scanner && scannerTarget === 'readerPinjam') ? stopScan() : startScan('readerPinjam', kodeTerbaca, 'msgPinjamScan');
+$('btnFotoPinjam').onclick = () => $('fileScanPinjam').click();
+$('fileScanPinjam').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) scanFoto(f, kodeTerbaca, 'msgPinjamScan'); };
+$('cekInfo').onclick = e => { if (e.target.closest('[data-qr]') && lastCekBook) showQr(lastCekBook); };
+
+function loadLoans() {
+  google.script.run.withSuccessHandler(list => {
+    $('listPinjam').innerHTML = list.length ? list.map(l =>
+      `<div class="item"><div style="flex:1"><div class="t">${esc(l.judul)}</div>
+       <div class="s">${esc(l.peminjam)} · pinjam ${esc(l.tglPinjam)}</div>
+       <div class="s ${l.telat ? 'late' : ''}">Jatuh tempo ${esc(l.jatuhTempo)}${l.telat ? ' (terlambat)' : ''}</div></div>
+       <button class="b g" style="margin:0;align-self:center;padding:8px 12px;font-size:13px" data-ret="${esc(l.id)}">Kembalikan</button></div>`
+    ).join('') : '<div class="s" style="padding:10px">Tidak ada peminjaman aktif.</div>';
+  }).withFailureHandler(e => { $('listPinjam').innerHTML = '<div class="s late" style="padding:10px">Gagal memuat: ' + esc(e.message) + '</div>'; }).getLoans();
+}
+$('listPinjam').onclick = e => {
+  const bt = e.target.closest('[data-ret]'); if (!bt) return;
+  const done = busy(bt, 'Memproses...');
+  google.script.run.withSuccessHandler(r => {
+    done(); show('msgPinjam', r.ok ? 'ok' : 'err', r.msg);
+    if (r.ok) { loadLoans(); if ($('p_isbn').value.trim()) cekPinjam({ quiet: true }); }
+  }).withFailureHandler(err => { done(); show('msgPinjam', 'err', err.message); }).kembaliById(bt.dataset.ret);
+};
+$('btnPinjam').onclick = () => {
+  const kode = $('p_isbn').value.trim(); let nama = $('p_nama').value.trim();
+  if (!nama && qMember) { nama = qMember.nama; $('p_nama').value = nama; }
+  if (!kode) return show('msgPinjam', 'err', 'Isi atau scan kode buku dulu.');
+  if (!nama) return show('msgPinjam', 'err', 'Nama peminjam wajib diisi.');
+  const done = busy($('btnPinjam'), 'Memproses...');
+  google.script.run.withSuccessHandler(r => {
+    done(); show('msgPinjam', r.ok ? 'ok' : 'err', r.msg);
+    if (r.ok) pinjamBersih();
+  }).withFailureHandler(e => { done(); show('msgPinjam', 'err', e.message); }).pinjam(kode, nama, $('p_hari').value);
+};
+$('btnKembali').onclick = () => {
+  const kode = $('p_isbn').value.trim();
+  if (!kode) return show('msgPinjam', 'err', 'Isi atau scan kode buku dulu.');
+  const done = busy($('btnKembali'), 'Memproses...');
+  google.script.run.withSuccessHandler(r => {
+    done(); show('msgPinjam', r.ok ? 'ok' : 'err', r.msg);
+    if (r.ok) pinjamBersih();
+  }).withFailureHandler(e => { done(); show('msgPinjam', 'err', e.message); }).kembali(kode);
+};
+
+/* ----- QR code buku (isi QR = kode buku, mis. BK-0005) ----- */
+let qrCur = null, savedBatch = [];
+function needQrLib() {
+  if (typeof qrcode === 'undefined') { alert('Library QR gagal dimuat. Cek koneksi internet lalu muat ulang halaman.'); return true; }
+  return false;
+}
+function qrCanvas(text, px) {
+  const q = qrcode(0, 'M'); q.addData(String(text)); q.make();
+  const n = q.getModuleCount(), quiet = 3;
+  const cell = Math.max(3, Math.floor(px / (n + quiet * 2)));
+  const size = cell * (n + quiet * 2);
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+  return c;
+}
+function wrapText(g, text, maxW, maxLines) {
+  const words = String(text || '').split(/\s+/).filter(Boolean), lines = [];
+  let cur = '', i = 0;
+  while (i < words.length) {
+    const t = cur ? cur + ' ' + words[i] : words[i];
+    if (!cur || g.measureText(t).width <= maxW) { cur = t; i++; }
+    else { lines.push(cur); cur = ''; if (lines.length === maxLines) break; }
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  if (i < words.length && lines.length) lines[lines.length - 1] += '…';
+  return lines;
+}
+function labelDataUrl(b) {
+  const qr = qrCanvas(b.kode, 340), W = 420, pad = 18, tw = W - pad * 2;
+  const c = document.createElement('canvas'); c.width = W; c.height = pad + qr.height + 150;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(qr, (W - qr.width) / 2, pad);
+  g.fillStyle = '#000'; g.textAlign = 'center';
+  let y = pad + qr.height + 34;
+  g.font = 'bold 30px Arial, sans-serif'; g.fillText(b.kode, W / 2, y, tw);
+  g.font = '19px Arial, sans-serif'; y += 30;
+  wrapText(g, b.judul, tw, 2).forEach(l => { g.fillText(l, W / 2, y, tw); y += 25; });
+  if (b.panggil) { g.fillStyle = '#555'; g.font = '16px Arial, sans-serif'; g.fillText('No. Panggil ' + b.panggil, W / 2, y + 4, tw); }
+  return c.toDataURL('image/png');
+}
+function showQr(b) {
+  if (needQrLib()) return;
+  qrCur = { kode: b.kode, judul: b.judul, panggil: b.panggil || '' };
+  $('qrImg').src = labelDataUrl(qrCur);
+  $('qrTitle').textContent = b.judul;
+  $('qrKode').textContent = b.kode;
+  $('qrModal').classList.add('open');
+}
+function closeQr() { $('qrModal').classList.remove('open'); }
+function printLabels(list) {
+  if (!list || !list.length || needQrLib()) return;
+  $('printArea').innerHTML = '<div class="qrgrid">' + list.map(b =>
+    `<div class="qrlab"><img src="${labelDataUrl({ kode: b.kode, judul: b.judul, panggil: b.panggil || '' })}" alt="${esc(b.kode)}"></div>`).join('') + '</div>';
+  setTimeout(() => window.print(), 300);
+}
+$('qrClose').onclick = closeQr;
+$('qrModal').onclick = e => { if (e.target === $('qrModal')) closeQr(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQr(); });
+$('qrDownload').onclick = () => {
+  if (!qrCur) return;
+  const a = document.createElement('a');
+  a.href = $('qrImg').src; a.download = 'QR-' + qrCur.kode + '.png';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+$('qrPrint').onclick = () => { if (qrCur) printLabels([qrCur]); };
+$('btnCetakQr').onclick = () => {
+  const rows = filteredBooks();
+  if (!rows.length) return show('msgQr', 'err', 'Tidak ada buku pada filter ini. Muat daftar dulu atau ubah filter.');
+  show('msgQr', 'info', 'Menyiapkan ' + rows.length + ' label QR. Jendela cetak akan terbuka; pilih "Simpan sebagai PDF" bila ingin berkas.');
+  printLabels(rows);
+};
+$('qrAfterInput').onclick = e => { if (e.target.closest('[data-qrbatch]')) printLabels(savedBatch); };
+
+/* ----- Riwayat peminjaman: lihat, cetak, hapus ----- */
+let allRiwayat = [];
+function statusText(r) { return r.status + (r.telat ? ' (terlambat)' : ''); }
+function loadRiwayat() {
+  $('listRiwayat').innerHTML = '<div class="s" style="padding:10px">Memuat...</div>';
+  google.script.run.withSuccessHandler(list => { allRiwayat = list; renderRiwayat(); })
+    .withFailureHandler(e => { $('listRiwayat').innerHTML = '<div class="s late" style="padding:10px">Gagal memuat: ' + esc(e.message) + '</div>'; }).getRiwayat();
+}
+function filteredRiwayat() {
+  const st = $('rStatus').value, q = $('rCari').value.toLowerCase();
+  const d1 = $('rDari').value ? new Date($('rDari').value + 'T00:00:00').getTime() : 0;
+  const d2 = $('rSampai').value ? new Date($('rSampai').value + 'T23:59:59').getTime() : Infinity;
+  return allRiwayat.filter(r => (!st || r.status === st) && (r.judul + ' ' + r.peminjam).toLowerCase().includes(q)
+    && r.pinjamTs >= d1 && r.pinjamTs <= d2);
+}
+function renderRiwayat() {
+  const rows = filteredRiwayat();
+  $('listRiwayat').innerHTML = rows.length
+    ? '<div class="empty">' + rows.length + ' catatan</div>' + rows.map(r =>
+      `<div class="item"><div style="flex:1"><div class="t">${esc(r.judul)}</div>
+        <div class="s">${esc(r.peminjam)} · ${esc(r.id)}</div>
+        <div class="s">Pinjam ${esc(r.tglPinjam)} · Tempo ${esc(r.jatuhTempo)}${r.tglKembali ? ' · Kembali ' + esc(r.tglKembali) : ''}</div>
+        <div class="s ${r.telat ? 'late' : ''}">${esc(statusText(r))}</div></div></div>`).join('')
+    : '<div class="s" style="padding:10px">Tidak ada riwayat untuk filter ini.</div>';
+}
+['rStatus', 'rDari', 'rSampai'].forEach(id => $(id).onchange = renderRiwayat);
+$('rCari').oninput = renderRiwayat;
+
+function buildRiwayatHtml(rows) {
+  const st = $('rStatus').value, d1 = $('rDari').value, d2 = $('rSampai').value, q = $('rCari').value.trim();
+  const filt = [st === 'Dipinjam' ? 'Sedang dipinjam' : st === 'Kembali' ? 'Sudah dikembalikan' : 'Semua status'];
+  if (d1 || d2) filt.push('Dipinjam ' + (d1 || '...') + ' s/d ' + (d2 || '...'));
+  if (q) filt.push('Kata kunci: ' + q);
+  const body = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.id)}</td><td>${esc(r.judul)}</td><td>${esc(r.peminjam)}</td>
+    <td>${esc(r.tglPinjam)}</td><td>${esc(r.jatuhTempo)}</td><td>${esc(r.tglKembali)}</td><td>${esc(statusText(r))}</td></tr>`).join('');
+  return `<h1>Riwayat Peminjaman &amp; Pengembalian Buku</h1>
+    <div class="meta">${esc(filt.join(' · '))}<br>${rows.length} catatan · Dicetak ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+    <table><colgroup><col style="width:4%"><col style="width:8%"><col style="width:30%"><col style="width:20%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:8%"></colgroup>
+    <thead><tr><th>No</th><th>ID</th><th>Judul</th><th>Peminjam</th><th>Tgl Pinjam</th><th>Jatuh Tempo</th><th>Tgl Kembali</th><th>Status</th></tr></thead>
+    <tbody>${body}</tbody></table>`;
+}
+$('btnRCetakPdf').onclick = () => {
+  $('riwayatHasil').innerHTML = '';
+  const rows = filteredRiwayat();
+  if (!rows.length) return show('msgRiwayat', 'err', 'Tidak ada riwayat untuk dicetak. Ubah filter dulu.');
+  const html = buildRiwayatHtml(rows);
+  const done = busy($('btnRCetakPdf'), 'Membuat PDF...');
+  show('msgRiwayat', 'info', 'Membuat PDF ' + rows.length + ' catatan... mohon tunggu.');
+  google.script.run.withSuccessHandler(r => {
+    done();
+    if (!r.ok) return show('msgRiwayat', 'err', r.msg);
+    show('msgRiwayat', 'ok', 'PDF siap: ' + r.nama + '. Ketuk tombol hijau, lalu cetak atau unduh dari sana.');
+    $('riwayatHasil').innerHTML = '<a class="lnkbtn" href="' + esc(r.url) + '" target="_blank" rel="noopener">Buka PDF</a>';
+  }).withFailureHandler(e => { done(); show('msgRiwayat', 'err', 'Gagal membuat PDF: ' + e.message); }).buatPdfDaftar(html, 'Riwayat-Pinjam');
+};
+$('btnRCetakLangsung').onclick = () => {
+  const rows = filteredRiwayat();
+  if (!rows.length) return show('msgRiwayat', 'err', 'Tidak ada riwayat untuk dicetak. Ubah filter dulu.');
+  $('printArea').innerHTML = buildRiwayatHtml(rows);
+  setTimeout(() => window.print(), 200);
+};
+$('btnRHapus').onclick = () => $('rDelBox').classList.remove('hide');
+$('btnRHapusBatal').onclick = () => $('rDelBox').classList.add('hide');
+$('btnRHapusYa').onclick = () => {
+  const done = busy($('btnRHapusYa'), 'Menghapus...');
+  google.script.run.withSuccessHandler(r => {
+    done(); $('rDelBox').classList.add('hide');
+    show('msgRiwayat', r.ok ? 'ok' : 'err', r.msg);
+    if (r.ok) loadRiwayat();
+  }).withFailureHandler(e => { done(); show('msgRiwayat', 'err', e.message); }).hapusRiwayat($('rSebelum').value);
+};
+
+/* ===== Anggota & kartu perpustakaan ===== */
+const NAMA_SEKOLAH = 'Perpustakaan Sekolah'; // ganti dengan nama sekolah Anda
+let allMembers = [], editAgId = null, kartuCur = null;
+function loadMembers() {
+  google.script.run.withSuccessHandler(list => {
+    allMembers = list; renderMembers();
+    $('dlAnggota').innerHTML = list.map(m => `<option value="${esc(m.nama)}">`).join('');
+  }).withFailureHandler(e => { $('listAnggota').innerHTML = '<div class="s late" style="padding:10px">Gagal memuat: ' + esc(e.message) + '</div>'; }).getMembers();
+}
+function filteredMembers() {
+  const q = $('cariAnggota').value.toLowerCase();
+  return allMembers.filter(m => (m.nama + ' ' + m.id + ' ' + m.induk + ' ' + m.kelas).toLowerCase().includes(q));
+}
+function renderMembers() {
+  const rows = filteredMembers(), sb = 'margin:0;padding:6px 14px;font-size:13px';
+  $('jmlAnggota').textContent = allMembers.length + ' anggota';
+  $('listAnggota').innerHTML = rows.length ? rows.map(m => `<div class="item"><div style="flex:1;min-width:0"><div class="t">${esc(m.nama)}</div>
+    <div class="s">${esc(m.id)}${m.induk ? ' · ' + esc(m.induk) : ''}${m.kelas ? ' · ' + esc(m.kelas) : ''}${m.telp ? ' · ' + esc(m.telp) : ''}</div>
+    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="b g" style="${sb}" data-kartu="${esc(m.id)}">Kartu</button>
+      <button class="b g" style="${sb}" data-aedit="${esc(m.id)}">Edit</button>
+      <button class="b g" style="${sb}" data-adel="${esc(m.id)}">Hapus</button></div></div></div>`).join('')
+    : '<div class="s" style="padding:10px">Belum ada anggota.</div>';
+}
+$('cariAnggota').oninput = renderMembers;
+function resetAnggota() {
+  editAgId = null; ['a_nama', 'a_induk', 'a_kelas', 'a_telp'].forEach(i => $(i).value = '');
+  $('aJudul').textContent = 'Tambah anggota'; $('btnASimpan').textContent = 'Simpan anggota'; $('btnABatal').classList.add('hide');
+}
+$('btnABatal').onclick = () => { resetAnggota(); $('msgAnggota').className = 'msg'; };
+$('btnASimpan').onclick = () => {
+  const m = { id: editAgId, nama: $('a_nama').value, induk: $('a_induk').value, kelas: $('a_kelas').value, telp: $('a_telp').value };
+  if (!m.nama.trim()) return show('msgAnggota', 'err', 'Nama wajib diisi.');
+  const done = busy($('btnASimpan'), 'Menyimpan...');
+  google.script.run.withSuccessHandler(r => {
+    done(); show('msgAnggota', r.ok ? 'ok' : 'err', r.msg);
+    if (r.ok) { resetAnggota(); loadMembers(); }
+  }).withFailureHandler(e => { done(); show('msgAnggota', 'err', e.message); }).saveMember(m);
+};
+$('listAnggota').onclick = e => {
+  const k = e.target.closest('[data-kartu]');
+  if (k) return showKartu(allMembers.find(m => m.id === k.dataset.kartu));
+  const ed = e.target.closest('[data-aedit]');
+  if (ed) {
+    const m = allMembers.find(x => x.id === ed.dataset.aedit); if (!m) return;
+    editAgId = m.id; $('a_nama').value = m.nama; $('a_induk').value = m.induk; $('a_kelas').value = m.kelas; $('a_telp').value = m.telp;
+    $('aJudul').textContent = 'Edit anggota ' + m.id; $('btnASimpan').textContent = 'Simpan perubahan'; $('btnABatal').classList.remove('hide');
+    $('msgAnggota').className = 'msg'; window.scrollTo(0, 0); return;
+  }
+  const dl = e.target.closest('[data-adel]');
+  if (dl) {
+    if (!dl.dataset.sure) { dl.dataset.sure = '1'; dl.textContent = 'Yakin hapus?'; dl.classList.add('red'); return; }
+    const done = busy(dl, 'Menghapus...');
+    google.script.run.withSuccessHandler(r => { done(); show('msgAnggota', r.ok ? 'ok' : 'err', r.msg); if (r.ok) loadMembers(); })
+      .withFailureHandler(err => { done(); show('msgAnggota', 'err', err.message); }).deleteMember(dl.dataset.adel);
+  }
+};
+function kartuHtml(m) {
+  const qr = qrCanvas(m.id, 220).toDataURL('image/png');
+  return `<div class="kartu"><div class="kh"><b>${esc(NAMA_SEKOLAH)}</b><span>Kartu Anggota Perpustakaan</span></div>
+    <div class="kb"><div class="ki"><div class="kn">${esc(m.nama)}</div><div>No. Anggota: <b>${esc(m.id)}</b></div>
+    ${m.induk ? '<div>No. Induk: ' + esc(m.induk) + '</div>' : ''}${m.kelas ? '<div>' + esc(m.kelas) + '</div>' : ''}</div>
+    <img src="${qr}" alt="QR ${esc(m.id)}"></div>
+    <div class="kf">Bawa kartu ini setiap meminjam atau mengembalikan buku.</div></div>`;
+}
+function showKartu(m) {
+  if (!m || needQrLib()) return;
+  kartuCur = m; $('kartuPrev').innerHTML = kartuHtml(m); $('kartuModal').classList.add('open');
+}
+function closeKartu() { $('kartuModal').classList.remove('open'); }
+function printCards(list) {
+  if (!list.length || needQrLib()) return;
+  $('printArea').innerHTML = '<div class="kgrid">' + list.map(m => kartuHtml(m)).join('') + '</div>';
+  setTimeout(() => window.print(), 300);
+}
+$('kartuTutup').onclick = closeKartu;
+$('kartuModal').onclick = e => { if (e.target === $('kartuModal')) closeKartu(); };
+$('kartuCetak').onclick = () => { if (kartuCur) printCards([kartuCur]); };
+$('btnCetakKartu').onclick = () => {
+  const rows = filteredMembers();
+  if (!rows.length) return show('msgAnggota', 'err', 'Belum ada anggota untuk dicetak.');
+  show('msgAnggota', 'info', 'Menyiapkan ' + rows.length + ' kartu. Di jendela cetak, pilih "Simpan sebagai PDF" bila ingin berkas.');
+  printCards(rows);
+};
+$('p_nama').addEventListener('change', () => {
+  const m = allMembers.find(x => x.id === $('p_nama').value.trim().toUpperCase()); if (m) $('p_nama').value = m.nama;
+});
+
+/* ===== Impor anggota dari Excel ===== */
+let impRows = [];
+function needXlsx() {
+  if (typeof XLSX === 'undefined') { show('msgAnggota', 'err', 'Library Excel gagal dimuat. Cek koneksi internet lalu muat ulang halaman.'); return true; }
+  return false;
+}
+$('btnTemplate').onclick = () => {
+  if (needXlsx()) return;
+  const ws = XLSX.utils.aoa_to_sheet([['Nama', 'No. Induk', 'Kelas / Jabatan', 'Telepon'],
+    ['Siti Aminah', '12345', '7A', '081234567890'], ['Budi Santoso', '', 'Guru', '']]);
+  ws['!cols'] = [{ wch: 28 }, { wch: 16 }, { wch: 18 }, { wch: 16 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Anggota');
+  XLSX.writeFile(wb, 'format-anggota.xlsx');
+};
+$('btnPilihXls').onclick = () => $('fileAnggota').click();
+const normH = x => String(x).toLowerCase().replace(/[^a-z]/g, '');
+const HDR = { nama: ['nama', 'namalengkap', 'namaanggota'], induk: ['noinduk', 'nomorinduk', 'induk', 'nis', 'nisn', 'nip'],
+              kelas: ['kelas', 'jabatan', 'kelasjabatan'], telp: ['telepon', 'telp', 'hp', 'nohp', 'notelepon', 'nomortelepon', 'whatsapp', 'wa'] };
+$('fileAnggota').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || needXlsx()) return;
+  try {
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' })
+      .filter(r => r.some(c => String(c).trim()));
+    if (!aoa.length) return show('msgAnggota', 'err', 'File kosong.');
+    const h = aoa[0].map(normH), ix = {};
+    Object.keys(HDR).forEach(k => { ix[k] = h.findIndex(x => HDR[k].includes(x)); });
+    let start = 1;
+    if (ix.nama < 0) { start = 0; ix.nama = 0; ix.induk = 1; ix.kelas = 2; ix.telp = 3; } // tanpa judul kolom: urutan standar
+    const cell = (r, i) => i >= 0 ? String(r[i] == null ? '' : r[i]).trim() : '';
+    impRows = aoa.slice(start).map(r => {
+      let t = cell(r, ix.telp); if (/^8\d{8,}$/.test(t)) t = '0' + t; // angka 0 di depan sering hilang di Excel
+      return { nama: cell(r, ix.nama), induk: cell(r, ix.induk), kelas: cell(r, ix.kelas), telp: t };
+    }).filter(r => r.nama);
+    if (!impRows.length) return show('msgAnggota', 'err', 'Tidak ada baris dengan nama. Pakai format dari tombol "Unduh format".');
+    if (impRows.length > 500) { const n = impRows.length; impRows = []; return show('msgAnggota', 'err', n + ' baris. Maksimal 500 per impor, bagi file menjadi beberapa bagian.'); }
+    $('msgAnggota').className = 'msg'; renderImpor();
+  } catch (err) { show('msgAnggota', 'err', 'File tidak bisa dibaca: ' + err.message); }
+};
+function renderImpor() {
+  $('aImpor').innerHTML = impRows.length
+    ? '<div class="empty">' + impRows.length + ' anggota siap diimpor. Pratinjau 5 baris pertama:</div>'
+      + tbl(['Nama', 'No. induk', 'Kelas', 'Telepon'], impRows.slice(0, 5).map(r =>
+          `<tr><td>${esc(r.nama)}</td><td>${esc(r.induk)}</td><td>${esc(r.kelas)}</td><td>${esc(r.telp)}</td></tr>`).join(''))
+      + '<div class="row" style="margin-top:8px"><button class="b" id="btnImporSimpan" style="margin:0">Simpan ' + impRows.length + ' anggota</button>'
+      + '<button class="b g" id="btnImporBatal" style="margin:0">Batal</button></div>'
+    : '';
+}
+$('aImpor').onclick = e => {
+  if (e.target.closest('#btnImporBatal')) { impRows = []; return renderImpor(); }
+  const bt = e.target.closest('#btnImporSimpan'); if (!bt) return;
+  const done = busy(bt, 'Menyimpan...');
+  const all = impRows.slice(), SIZE = 100, tot = { baru: 0, duplikat: 0, gagal: [] }, t0 = Date.now();
+  const detik = () => ((Date.now() - t0) / 1000).toFixed(1) + ' detik';
+  const akhir = () => {
+    done();
+    let t = tot.baru + ' anggota baru ditambahkan (' + detik() + ').';
+    if (tot.duplikat) t += '\n' + tot.duplikat + ' dilewati karena sudah terdaftar.';
+    if (tot.gagal.length) t += '\n' + tot.gagal.length + ' baris gagal: ' + tot.gagal.map(g => 'baris ' + (g.no + 1) + ' (' + g.msg + ')').join(', ');
+    show('msgAnggota', tot.gagal.length ? 'err' : 'ok', t);
+    impRows = []; renderImpor(); loadMembers();
+  };
+  const lanjut = i => {
+    if (i >= all.length) return akhir();
+    const j = Math.min(i + SIZE, all.length);
+    const info = 'Menyimpan baris ' + (i + 1) + '-' + j + ' dari ' + all.length + '... (' + detik() + ')';
+    bt.textContent = 'Menyimpan ' + j + '/' + all.length; show('msgAnggota', 'info', info);
+    google.script.run.withSuccessHandler(r => {
+      if (!r.ok) { done(); return show('msgAnggota', 'err', r.msg); }
+      tot.baru += r.baru; tot.duplikat += r.duplikat;
+      r.gagal.forEach(g => tot.gagal.push({ no: g.no + i, msg: g.msg }));
+      lanjut(j);
+    }).withFailureHandler(err => {
+      done(); loadMembers();
+      show('msgAnggota', 'err', 'Berhenti di baris ' + (i + 1) + ': ' + err.message + '\n' + tot.baru + ' anggota sudah tersimpan. Impor ulang file yang sama aman, yang sudah ada akan dilewati.');
+    }).saveMembers(all.slice(i, j));
+  };
+  lanjut(0);
+};
+
+/* ===== Scan cepat: 1) buku (BK-xxxx / ISBN)  2) kartu anggota (AG-xxxx) ===== */
+let qMember = null, qBook = null, qBookInfo = null, qTok = 0, qBusy = false, qScanner = null, qLast = { code: '', t: 0 }, qIdle = null;
+const qLogArr = [];
+const qMode = () => document.querySelector('input[name=qmode]:checked').value;
+function qRender() {
+  const pj = qMode() === 'pinjam';
+  $('qL1').textContent = pj ? 'Langkah 1 · Scan buku yang dipinjam' : 'Scan buku yang dikembalikan';
+  $('qStep2').style.display = pj ? '' : 'none';
+  const bt = $('qBook');
+  if (qBookInfo) bt.textContent = qBookInfo.judul + ' · ' + qBook + ' · Tersedia ' + qBookInfo.tersedia + '/' + qBookInfo.eksemplar;
+  else bt.textContent = qBook ? qBook + (pj ? ' (memeriksa...)' : '') : 'Belum ada.';
+  bt.style.color = qBookInfo && Number(qBookInfo.tersedia) < 1 ? 'var(--err)' : '';
+  $('qMember').textContent = qMember ? qMember.nama + ' (' + qMember.id + ')' : 'Belum ada.';
+  $('btnQGanti').classList.toggle('hide', !(qMember || qBook));
+}
+function qBeep(ok) {
+  try {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    const c = new A(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = ok ? 880 : 220; g.gain.value = .08; o.connect(g); g.connect(c.destination); o.start();
+    setTimeout(() => { try { o.stop(); c.close(); } catch (e) {} }, ok ? 120 : 300);
+  } catch (e) {}
+}
+function qLepas() { // lepas buku & anggota yang sedang menunggu; kolom nama dikosongkan hanya bila isinya nama anggota itu
+  const nm = qMember && qMember.nama;
+  qMember = null; qBook = null; qBookInfo = null; qTok++;
+  if (nm && $('p_nama').value === nm) $('p_nama').value = '';
+}
+function qTouch() { // bila 60 detik tidak ada kelanjutan, buku/anggota yang menunggu dilepas agar tidak tercampur dengan orang berikutnya
+  clearTimeout(qIdle);
+  if (qMember || qBook) qIdle = setTimeout(() => { qLepas(); qRender(); show('msgQ', 'info', 'Dibersihkan (60 detik tanpa aktivitas). Scan buku berikutnya.'); }, 60000);
+}
+// Tampilan bersih setelah peminjaman / pengembalian selesai
+function pinjamBersih() {
+  qLepas(); clearTimeout(qIdle);
+  $('p_nama').value = ''; $('p_isbn').value = '';
+  $('cekInfo').classList.add('hide'); $('cekInfo').innerHTML = ''; lastCekBook = null;
+  $('msgPinjamScan').className = 'msg';
+  qRender(); loadLoans();
+}
+function qHasil(ok, msg) {
+  show('msgQ', ok ? 'ok' : 'err', msg);
+  qLogArr.unshift({ ok, t: msg, at: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+  qLogArr.length = Math.min(qLogArr.length, 6);
+  $('qLog').innerHTML = qLogArr.map(x => `<div class="${x.ok ? '' : 'late'}" style="font-size:12px;padding:3px 0;${x.ok ? 'color:var(--mut)' : ''}">${esc(x.at)} · ${esc(x.t)}</div>`).join('');
+  qBeep(ok); qTouch();
+}
+function qPanggil(fn, kode, nama) {
+  if (qBusy) return show('msgQ', 'info', 'Masih memproses scan sebelumnya, tunggu sebentar...');
+  qBusy = true; show('msgQ', 'info', 'Memproses ' + kode + '...');
+  const run = google.script.run.withSuccessHandler(r => {
+    qBusy = false;
+    if (r.ok) pinjamBersih();
+    else { qBook = null; qBookInfo = null; qTok++; qRender(); } // buku bermasalah dilepas, anggota tetap bila ada
+    qHasil(r.ok, r.msg);
+  }).withFailureHandler(e => { qBusy = false; qBook = null; qBookInfo = null; qTok++; qRender(); qHasil(false, e.message); });
+  if (fn === 'pinjam') run.pinjam(kode, nama, $('p_hari').value); else run.kembali(kode);
+}
+function qLihatBuku(code) { // tampilkan judul & stok buku yang baru di-scan (tidak menghalangi proses)
+  const tok = ++qTok;
+  google.script.run.withSuccessHandler(r => {
+    if (tok !== qTok || qBook !== code) return;
+    if (!r.ok) { qBook = null; qBookInfo = null; qRender(); return qHasil(false, r.msg); }
+    qBookInfo = r.book; qRender();
+    if (Number(r.book.tersedia) < 1 && !qBusy) show('msgQ', 'err', 'Semua eksemplar "' + r.book.judul + '" sedang dipinjam.');
+  }).withFailureHandler(() => {}).cekBuku(code);
+}
+function qProses(raw) {
+  const code = String(raw || '').trim().toUpperCase(); if (!code) return;
+  const mode = qMode();
+  if (/^AG-\d+$/.test(code)) { // kartu anggota
+    if (mode === 'kembali') return show('msgQ', 'info', 'Mode Kembali: cukup scan buku yang dikembalikan.');
+    if (!allMembers.length) return show('msgQ', 'info', 'Data anggota belum termuat, coba scan lagi sebentar.');
+    const m = allMembers.find(x => String(x.id).toUpperCase() === code);
+    if (!m) { qBeep(false); return show('msgQ', 'err', 'Kartu ' + code + ' belum terdaftar sebagai anggota.'); }
+    qMember = m; $('p_nama').value = m.nama; qRender(); qTouch();
+    if (qBook) return qPanggil('pinjam', qBook, m.nama);
+    qBeep(true); return show('msgQ', 'ok', 'Anggota: ' + m.nama + '. Sekarang scan buku yang dipinjam.');
+  }
+  // buku
+  qBook = code; qBookInfo = null; qRender(); qTouch();
+  if (mode === 'kembali') return qPanggil('kembali', code);
+  qLihatBuku(code);
+  if (qMember) return qPanggil('pinjam', code, qMember.nama);
+  qBeep(true); show('msgQ', 'info', 'Buku ' + code + ' tercatat. Sekarang scan kartu anggota peminjam.');
+}
+async function qStopCam() {
+  const s0 = qScanner; qScanner = null;
+  if (s0) { try { await s0.stop(); } catch (e) {} try { s0.clear(); } catch (e) {} }
+  const r = $('qReader'); if (r) r.classList.add('hide');
+  const b = $('btnQCam'); if (b) b.textContent = 'Buka kamera';
+}
+async function qStartCam() {
+  if (qScanner) return qStopCam();
+  if (typeof Html5Qrcode === 'undefined') return show('msgQ', 'err', 'Library scanner gagal dimuat. Cek koneksi internet lalu muat ulang halaman.');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return show('msgQ', 'err', 'Browser ini tidak mengizinkan kamera di halaman ini. Pakai tombol Foto atau ketik kode.');
+  await stopScan();
+  $('qReader').classList.remove('hide'); $('btnQCam').textContent = 'Stop kamera';
+  show('msgQ', 'info', 'Membuka kamera... izinkan akses kamera jika diminta.');
+  const inst = new Html5Qrcode('qReader', { formatsToSupport: scanFormats(), verbose: false });
+  qScanner = inst;
+  const cfg = { fps: 10, qrbox: (w, h) => ({ width: Math.max(80, Math.floor(Math.min(w * .85, 300))), height: Math.max(80, Math.floor(Math.min(h * .75, 220))) }) };
+  const onOk = code => { // kamera tetap menyala; kode yang sama dalam 3 detik diabaikan
+    const now = Date.now();
+    if (code === qLast.code && now - qLast.t < 3000) return;
+    qLast = { code, t: now }; qProses(code);
+  };
+  try {
+    try { await inst.start({ facingMode: 'environment' }, cfg, onOk, () => {}); }
+    catch (e1) {
+      const cams = await Html5Qrcode.getCameras();
+      if (!cams || !cams.length) throw e1;
+      await inst.start(cams[cams.length - 1].id, cfg, onOk, () => {});
+    }
+    if (qScanner !== inst) { try { await inst.stop(); inst.clear(); } catch (e) {} return; }
+    show('msgQ', 'info', qMode() === 'pinjam' ? 'Kamera aktif. Scan buku, lalu kartu anggota.' : 'Kamera aktif. Scan buku yang dikembalikan.');
+  } catch (err) {
+    await qStopCam();
+    show('msgQ', 'err', pesanKamera(err));
+    diagKamera(err).then(d => show('msgQ', 'err', pesanKamera(err) + '\n' + d + '\nSementara, pakai tombol Foto atau ketik kodenya.'));
+  }
+}
+$('btnQCam').onclick = qStartCam;
+$('btnQFoto').onclick = () => $('fileQ').click();
+$('fileQ').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) scanFoto(f, qProses, 'msgQ'); };
+$('btnQGanti').onclick = () => { qLepas(); clearTimeout(qIdle); qRender(); show('msgQ', 'info', 'Dimulai ulang. Scan buku terlebih dahulu.'); };
+const qKirim = () => { const v = $('qInput').value; $('qInput').value = ''; qProses(v); $('qInput').focus(); };
+$('btnQOk').onclick = qKirim;
+$('qInput').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); qKirim(); } }; // pemindai barcode USB biasanya menekan Enter
+document.querySelectorAll('input[name=qmode]').forEach(r => r.onchange = () => {
+  qLepas(); clearTimeout(qIdle); qRender();
+  show('msgQ', 'info', qMode() === 'pinjam' ? 'Mode Pinjam: scan buku, lalu scan kartu anggota.' : 'Mode Kembali: scan buku yang dikembalikan.');
+});
+qRender();
+</script>
+</body>
+</html>
