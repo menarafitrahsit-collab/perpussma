@@ -1,0 +1,10 @@
+{
+  "timeZone": "Asia/Jakarta",
+  "exceptionLogging": "STDERR",
+  "runtimeVersion": "V8",
+  "dependencies": {
+    "enabledAdvancedServices": [
+      { "userSymbol": "Drive", "serviceId": "drive", "version": "v3" }
+    ]
+  }
+}
